@@ -65,7 +65,8 @@ public final class PredictPassesInteractor
                 Comparator.comparingLong(SatellitePass::getStartTime));
 
         presenter.prepareSuccessView(
-                new PredictPassesOutputData(matchingPasses));
+                new PredictPassesOutputData(matchingPasses, inputData.getLatitude(),
+                        inputData.getLongitude(), inputData.getAltitudeMeters()));
     }
 
     /**

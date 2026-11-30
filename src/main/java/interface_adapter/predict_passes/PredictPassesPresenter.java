@@ -35,10 +35,15 @@ public final class PredictPassesPresenter
     @Override
     public void prepareSuccessView(PredictPassesOutputData outputData) {
         List<List<String>> rows = new ArrayList<>();
+        List<PassSelection> selections = new ArrayList<>();
 
         try {
             for (SatellitePass pass : outputData.getPasses()) {
                 int seconds = pass.getDurationSeconds();
+                selections.add(new PassSelection(pass.getSatelliteId(), pass.getSatelliteName(),
+                        pass.getStartTime(), pass.getEndTime(), pass.getMaxElevationDeg(),
+                        outputData.getLatitude(), outputData.getLongitude(),
+                        outputData.getAltitudeMeters()));
 
                 rows.add(List.of(
                         pass.getSatelliteName(),
@@ -69,7 +74,7 @@ public final class PredictPassesPresenter
             message = "Found " + rows.size() + " matching visual passes.";
         }
 
-        viewModel.update(rows, message, false);
+        viewModel.update(rows, selections, message, false);
     }
 
     @Override

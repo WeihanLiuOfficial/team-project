@@ -58,6 +58,9 @@ class PredictPassesInteractorTest {
         interactor.execute(validInput(true));
 
         assertSuccess(presenter, List.of(atThreshold, later));
+        assertEquals(43.65, presenter.outputData.getLatitude());
+        assertEquals(-79.38, presenter.outputData.getLongitude());
+        assertEquals(100.0, presenter.outputData.getAltitudeMeters());
     }
 
     @Test

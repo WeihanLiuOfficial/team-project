@@ -16,6 +16,7 @@ public final class PredictPassesViewModel {
 
     private volatile State state = new State(
             List.of(),
+            List.of(),
             "Enter observation details and select Search.",
             false);
 
@@ -27,7 +28,12 @@ public final class PredictPassesViewModel {
             List<List<String>> rows,
             String message,
             boolean error) {
-        State nextState = new State(rows, message, error);
+        update(rows, List.of(), message, error);
+    }
+
+    public void update(List<List<String>> rows, List<PassSelection> selections,
+                       String message, boolean error) {
+        State nextState = new State(rows, selections, message, error);
         State previousState = state;
         state = nextState;
 
@@ -50,11 +56,13 @@ public final class PredictPassesViewModel {
      */
     public static final class State {
         private final List<List<String>> rows;
+        private final List<PassSelection> selections;
         private final String message;
         private final boolean error;
 
         private State(
                 List<List<String>> rows,
+                List<PassSelection> selections,
                 String message,
                 boolean error) {
             List<List<String>> copiedRows = new ArrayList<>();
@@ -64,6 +72,10 @@ public final class PredictPassesViewModel {
             }
 
             this.rows = List.copyOf(copiedRows);
+            this.selections = List.copyOf(selections);
+            if (!selections.isEmpty() && selections.size() != rows.size()) {
+                throw new IllegalArgumentException("Selection metadata must match table rows.");
+            }
             this.message = Objects.requireNonNull(message);
             this.error = error;
         }
@@ -71,6 +83,8 @@ public final class PredictPassesViewModel {
         public List<List<String>> getRows() {
             return rows;
         }
+
+        public List<PassSelection> getSelections() { return selections; }
 
         public String getMessage() {
             return message;
