@@ -2,6 +2,7 @@ package view;
 
 import interface_adapter.predict_passes.PredictPassesController;
 import interface_adapter.predict_passes.PredictPassesViewModel;
+import interface_adapter.predict_passes.PassSelection;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -21,6 +22,9 @@ import java.awt.GridLayout;
 import java.beans.PropertyChangeListener;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.function.Consumer;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 
@@ -53,6 +57,11 @@ public final class SatelliteTrackerView extends JPanel {
 
     private final JButton searchButton = new JButton("Search");
     private final JLabel statusLabel = new JLabel();
+    private final JButton addButton = new JButton("Add to My Session");
+    private final JComboBox<String> sortBox = new JComboBox<>(
+            new String[]{"Start time", "Highest elevation"});
+    private final Consumer<PassSelection> onAdd;
+    private List<PassSelection> displayedSelections = List.of();
 
     private final DefaultTableModel tableModel = new DefaultTableModel(
             new String[]{
@@ -65,6 +74,8 @@ public final class SatelliteTrackerView extends JPanel {
         }
     };
 
+    private final JTable table = new JTable(tableModel);
+
     private final PropertyChangeListener stateListener =
             event -> refreshOnEdt();
 
@@ -75,9 +86,11 @@ public final class SatelliteTrackerView extends JPanel {
     public SatelliteTrackerView(
             PredictPassesController controller,
             PredictPassesViewModel viewModel,
-            ZoneId displayZone) {
+            ZoneId displayZone,
+            Consumer<PassSelection> onAdd) {
         this.controller = controller;
         this.viewModel = viewModel;
+        this.onAdd = onAdd;
 
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
@@ -87,7 +100,8 @@ public final class SatelliteTrackerView extends JPanel {
 
         JLabel description = new JLabel(
                 "Optically visible passes from N2YO"
-                        + " | Display time zone: " + displayZone.getId());
+                        + " | Display time zone: " + displayZone.getId()
+                        + " | Results cached up to 5 minutes");
 
         JPanel heading = new JPanel(new GridLayout(0, 1, 0, 6));
         heading.add(title);
@@ -98,7 +112,6 @@ public final class SatelliteTrackerView extends JPanel {
         top.add(createControls(), BorderLayout.CENTER);
         add(top, BorderLayout.NORTH);
 
-        JTable table = new JTable(tableModel);
         table.setFillsViewportHeight(true);
         table.setRowHeight(26);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -112,7 +125,22 @@ public final class SatelliteTrackerView extends JPanel {
         }
 
         add(new JScrollPane(table), BorderLayout.CENTER);
-        add(statusLabel, BorderLayout.SOUTH);
+        JPanel actions = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+        actions.add(new JLabel("Sort by:"));
+        actions.add(sortBox);
+        actions.add(addButton);
+        JPanel bottom = new JPanel(new BorderLayout(0, 6));
+        bottom.add(actions, BorderLayout.NORTH);
+        bottom.add(statusLabel, BorderLayout.SOUTH);
+        add(bottom, BorderLayout.SOUTH);
+        sortBox.addActionListener(event -> renderState());
+        table.getSelectionModel().addListSelectionListener(event -> updateAddButton());
+        addButton.addActionListener(event -> {
+            int row = table.getSelectedRow();
+            if (!busy && row >= 0 && row < displayedSelections.size()) {
+                onAdd.accept(displayedSelections.get(row));
+            }
+        });
 
         searchButton.addActionListener(event -> startSearch());
 
@@ -235,6 +263,8 @@ public final class SatelliteTrackerView extends JPanel {
         for (JTextField field : fields) {
             field.setEnabled(!searching);
         }
+        sortBox.setEnabled(!searching);
+        updateAddButton();
     }
 
     private void refreshOnEdt() {
@@ -253,14 +283,35 @@ public final class SatelliteTrackerView extends JPanel {
 
         PredictPassesViewModel.State state = viewModel.getState();
 
-        tableModel.setRowCount(0);
-        for (List<String> row : state.getRows()) {
-            tableModel.addRow(row.toArray(new Object[0]));
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < state.getRows().size(); i++) { order.add(i); }
+        if (state.getSelections().size() == state.getRows().size()) {
+            Comparator<Integer> byTime = Comparator.comparingLong(
+                    i -> state.getSelections().get(i).startTime);
+            order.sort(sortBox.getSelectedIndex() == 1
+                    ? Comparator.<Integer>comparingDouble(
+                            i -> state.getSelections().get(i).maxElevation).reversed()
+                            .thenComparing(byTime) : byTime);
         }
+        List<PassSelection> selections = new ArrayList<>();
+        tableModel.setRowCount(0);
+        for (int index : order) {
+            tableModel.addRow(state.getRows().get(index).toArray(new Object[0]));
+            if (!state.getSelections().isEmpty()) {
+                selections.add(state.getSelections().get(index));
+            }
+        }
+        displayedSelections = List.copyOf(selections);
+        updateAddButton();
 
         statusLabel.setText(state.getMessage());
         statusLabel.setForeground(
                 state.isError() ? new Color(170, 30, 30) : Color.DARK_GRAY);
+    }
+
+    private void updateAddButton() {
+        int row = table.getSelectedRow();
+        addButton.setEnabled(!busy && !disposed && row >= 0 && row < displayedSelections.size());
     }
 
     /**
