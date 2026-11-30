@@ -36,24 +36,24 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
         if (Files.notExists(file)) { return List.of(); }
         try {
             JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            if (root.get("version").getAsBigDecimal().intValueExact() != 1) {
+            if (requireInteger(root.get("version")) != 1) {
                 throw new IllegalArgumentException("Unsupported journal version.");
             }
             Map<String, JournalEntry> entries = new LinkedHashMap<>();
             for (JsonElement value : root.getAsJsonArray("entries")) {
                 JsonObject row = value.getAsJsonObject();
-                String id = row.get("photoId").getAsString();
+                String id = requireString(row.get("photoId"));
                 MissionObservation photo = new MissionObservation(id,
-                        row.get("sol").getAsBigDecimal().intValueExact(),
-                        row.get("camera").getAsString(),
-                        Instant.parse(row.get("dateTaken").getAsString()),
-                        row.get("imageUrl").getAsString());
+                        requireInteger(row.get("sol")),
+                        requireString(row.get("camera")),
+                        Instant.parse(requireString(row.get("dateTaken"))),
+                        requireString(row.get("imageUrl")));
                 List<String> tags = new ArrayList<>();
                 for (JsonElement tag : row.getAsJsonArray("tags")) {
-                    tags.add(tag.getAsString());
+                    tags.add(requireString(tag));
                 }
                 ResearchAnnotation annotation = new ResearchAnnotation(id,
-                        row.get("notes").getAsString(), tags);
+                        requireString(row.get("notes")), tags);
                 if (entries.putIfAbsent(photo.getPhotoId(), new JournalEntry(photo, annotation))
                         != null) {
                     throw new IllegalArgumentException("Duplicate photo ID.");
@@ -65,6 +65,22 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
             throw new JournalException("Cannot read the journal at " + file
                     + ". Existing data has not been changed.", exception);
         }
+    }
+
+    private static String requireString(JsonElement value) {
+        if (value == null || !value.isJsonPrimitive()
+                || !value.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException("Expected a JSON string.");
+        }
+        return value.getAsString();
+    }
+
+    private static int requireInteger(JsonElement value) {
+        if (value == null || !value.isJsonPrimitive()
+                || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected a JSON integer.");
+        }
+        return value.getAsBigDecimal().intValueExact();
     }
 
     @Override

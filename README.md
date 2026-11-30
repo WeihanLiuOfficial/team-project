@@ -59,8 +59,18 @@ See [Member 2 architecture and demo guide](docs/member2-journal.md).
 
 ```sh
 mvn test
-mvn org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.config.location=config/checkstyle-member2.xml
+mvn -Pmember2-quality clean verify
 ```
+
+The `member2-quality` profile compiles against Java 11, runs tests in headless mode,
+generates JaCoCo coverage reports and enforces 100% **line coverage** for Member 2's
+three entities and `use_case.mars_journal` classes. It does not impose a coverage
+threshold on teammates' modules, Swing, or adapters. Open `target/site/jacoco/index.html`
+to inspect the actual report; 100% core coverage does not mean the entire app is covered.
+
+GitHub Actions runs this command on pull requests and pushes to this feature branch or
+main, using Temurin 11. Test/coverage/style reports are attached as workflow artifacts.
+Checkstyle in this profile only examines Member 2 production files.
 
 The Checkstyle configuration is a basic project baseline (imports, braces, line length,
 file names and equality/hash consistency), not a claim of full course style compliance.

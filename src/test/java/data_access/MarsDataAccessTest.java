@@ -57,6 +57,30 @@ class MarsDataAccessTest {
     }
 
     @Test
+    void rejectsNullEntryComponents() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new JournalEntry(null, entry("a", "").getAnnotation()));
+        assertThrows(IllegalArgumentException.class,
+                () -> new JournalEntry(entry("a", "").getPhoto(), null));
+    }
+
+    @Test
+    void wrongJsonTypesDoNotSilentlyChangeNotesOrTags() throws Exception {
+        Path file = directory.resolve("typed.json");
+        JsonJournalDataAccess dao = new JsonJournalDataAccess(file);
+        dao.save(entry("a", "notes"));
+        String valid = Files.readString(file);
+        for (String corrupt : List.of(valid.replace("\"notes\": \"notes\"", "\"notes\": 42"),
+                valid.replace("\"geology\"", "true"),
+                valid.replace("\"version\": 1", "\"version\": \"1\""))) {
+            Files.writeString(file, corrupt);
+            assertThrows(JournalException.class, dao::load);
+            assertThrows(JournalException.class, () -> dao.save(entry("b", "new")));
+            assertEquals(corrupt, Files.readString(file));
+        }
+    }
+
+    @Test
     void corruptJournalIsNotOverwritten() throws Exception {
         for (String corrupt : List.of("not json", "", "{}", "null", "[{}]",
                 "{\"version\":2,\"entries\":[]}")) {

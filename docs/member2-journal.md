@@ -63,9 +63,15 @@ current process. Image availability is external and notes remain editable if it 
 
 ## Validation record
 
-- 53 automated tests passed: entities, use-case validation/failures, local HTTP fixtures,
+- 57 automated tests passed: entities, use-case validation/failures, local HTTP fixtures,
   metadata caching/pagination, JSON round trips/corrupt-file protection, adapters and UI.
-- Java 11 compatibility verified with `javac --release 11`.
+- Java 11 compatibility is enforced by the Maven quality profile (`release=11`).
+- JaCoCo: 100% line coverage for `MissionObservation`, `ResearchAnnotation`,
+  `JournalEntry` and the Member 2 use-case package. Thresholds are class-scoped.
+- Image-loader tests use local HTTP redirects, decode a known image and reject HTTP
+  errors/non-image responses. Wrong JSON field types are rejected without overwriting data.
+- The coverage gate was verified by running only image-loader tests: `verify` correctly
+  failed on uncovered core classes; the complete suite passes.
 - Basic Checkstyle configuration: zero violations.
 - Live Sol 1000/NAVCAM: 12 photos in the first page, with a continuation page;
   first image decoded at 1024 by 1024 pixels and a saved record loaded by a fresh DAO.
@@ -73,5 +79,8 @@ current process. Image availability is external and notes remain editable if it 
 - Independent review found two UI bugs (query context after failed search and reselecting
   a failed image); both were reproduced by failing tests and fixed.
 
-No test coverage percentage is claimed. Team-wide navigation, presentation slides and
-final course-specific grading checks are separate from this standalone module.
+The coverage percentage applies only to the stated classes, not the full application.
+Use `mvn -Pmember2-quality clean verify` to reproduce all quality checks and open
+`target/site/jacoco/index.html` for details. GitHub Actions publishes these reports.
+Team-wide navigation, presentation slides and final course-specific grading checks
+remain separate from this standalone module.
