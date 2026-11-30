@@ -60,6 +60,7 @@ public final class N2yoPassDataAccessObject
 
     @Override
     public List<SatellitePass> fetchPasses(
+            int satelliteId,
             double latitude,
             double longitude,
             double altitudeMeters,
@@ -69,7 +70,7 @@ public final class N2yoPassDataAccessObject
                 apiKey, StandardCharsets.UTF_8);
 
         String path = "visualpasses/"
-                + SatellitePass.ISS_NORAD_ID + "/"
+                + satelliteId + "/"
                 + latitude + "/"
                 + longitude + "/"
                 + altitudeMeters + "/"
@@ -105,7 +106,7 @@ public final class N2yoPassDataAccessObject
                         "N2YO request failed with HTTP status " + status + ".");
             }
 
-            return parser.parse(response.body());
+            return parser.parse(response.body(), satelliteId);
         }
         catch (HttpTimeoutException exception) {
             throw new PassPredictionException(

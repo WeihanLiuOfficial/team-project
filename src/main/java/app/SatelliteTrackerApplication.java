@@ -64,7 +64,7 @@ public final class SatelliteTrackerApplication {
                 new SatelliteTrackerView(
                         controller, viewModel, displayZone);
 
-        JFrame frame = new JFrame("ISS Satellite Tracker");
+        JFrame frame = new JFrame("Satellite Tracker");
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         frame.setContentPane(view);
         frame.setSize(1200, 600);

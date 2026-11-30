@@ -24,8 +24,11 @@ import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 
+import interface_adapter.predict_passes.SatelliteOption;
+import javax.swing.JComboBox;
+
 /**
- * Displays ISS visual-pass predictions.
+ * Displays satellite visual-pass predictions.
  * Construct and manage this panel on the Swing event dispatch thread.
  */
 public final class SatelliteTrackerView extends JPanel {
@@ -33,6 +36,9 @@ public final class SatelliteTrackerView extends JPanel {
 
     private final PredictPassesController controller;
     private final PredictPassesViewModel viewModel;
+
+    private final JComboBox<SatelliteOption> satelliteBox =
+            new JComboBox<>(SatelliteOption.values());
 
     private final JTextField latitudeField = new JTextField("43.65");
     private final JTextField longitudeField = new JTextField("-79.38");
@@ -76,7 +82,7 @@ public final class SatelliteTrackerView extends JPanel {
         setLayout(new BorderLayout(12, 12));
         setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        JLabel title = new JLabel("ISS Satellite Tracker");
+        JLabel title = new JLabel("Satellite Tracker");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
 
         JLabel description = new JLabel(
@@ -127,7 +133,14 @@ public final class SatelliteTrackerView extends JPanel {
                 "Min. peak elevation (°)"
         };
 
-        JPanel inputs = new JPanel(new GridLayout(1, 5, 10, 0));
+        JPanel inputs = new JPanel(new GridLayout(2, 3, 10, 8));
+
+        JPanel satelliteInput = new JPanel(new BorderLayout(0, 5));
+        JLabel satelliteLabel = new JLabel("Satellite");
+        satelliteLabel.setLabelFor(satelliteBox);
+        satelliteInput.add(satelliteLabel, BorderLayout.NORTH);
+        satelliteInput.add(satelliteBox, BorderLayout.CENTER);
+        inputs.add(satelliteInput);
 
         for (int index = 0; index < fields.length; index++) {
             JPanel input = new JPanel(new BorderLayout(0, 5));
@@ -150,6 +163,16 @@ public final class SatelliteTrackerView extends JPanel {
         }
 
         // Read Swing components before entering the background thread.
+        SatelliteOption selectedSatellite =
+                (SatelliteOption) satelliteBox.getSelectedItem();
+
+        if (selectedSatellite == null) {
+            viewModel.update(List.of(), "Please select a satellite.", true);
+            return;
+        }
+
+        int satelliteId = selectedSatellite.getSatelliteId();
+
         String latitude = latitudeField.getText();
         String longitude = longitudeField.getText();
         String altitude = altitudeField.getText();
@@ -157,12 +180,16 @@ public final class SatelliteTrackerView extends JPanel {
         String elevation = elevationField.getText();
 
         setBusy(true);
-        viewModel.update(List.of(), "Searching for visible ISS passes...", false);
+        viewModel.update(
+                List.of(),
+                "Searching for visible passes of " + selectedSatellite + "...",
+                false);
 
         worker = new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
                 controller.execute(
+                        satelliteId,
                         latitude, longitude, altitude, days, elevation);
                 return null;
             }
@@ -201,6 +228,7 @@ public final class SatelliteTrackerView extends JPanel {
 
     private void setBusy(boolean searching) {
         busy = searching;
+        satelliteBox.setEnabled(!searching);
         searchButton.setEnabled(!searching);
         searchButton.setText(searching ? "Searching..." : "Search");
 

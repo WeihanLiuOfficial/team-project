@@ -2,6 +2,7 @@ package use_case.predict_passes;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import entity.SatellitePass;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,7 @@ class PredictPassesInteractorTest {
     @Test
     void invalidLatitudeReportsFailureWithoutCallingDataAccess() {
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) -> {
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> {
                     throw new AssertionError(
                             "Invalid input must not trigger a data request.");
                 };
@@ -41,7 +42,7 @@ class PredictPassesInteractorTest {
         SatellitePass atThreshold = createPass(2000, 20.0, false);
 
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) -> {
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> {
                     assertEquals(43.65, latitude);
                     assertEquals(-79.38, longitude);
                     assertEquals(100.0, altitudeMeters);
@@ -63,7 +64,7 @@ class PredictPassesInteractorTest {
     void includesDaylightWhenExclusionIsDisabled() {
         SatellitePass daylight = createPass(2000, 45.0, true);
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) ->
+                (satelliteId, latitude, longitude, altitudeMeters, days) ->
                         List.of(daylight);
 
         RecordingPresenter presenter = new RecordingPresenter();
@@ -78,7 +79,7 @@ class PredictPassesInteractorTest {
     @Test
     void emptyApiResultProducesSuccessfulEmptyOutput() {
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) -> List.of();
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> List.of();
 
         RecordingPresenter presenter = new RecordingPresenter();
         PredictPassesInteractor interactor =
@@ -94,7 +95,7 @@ class PredictPassesInteractorTest {
         SatellitePass daylight = createPass(2000, 45.0, true);
         SatellitePass tooLow = createPass(3000, 10.0, false);
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) ->
+                (satelliteId, latitude, longitude, altitudeMeters, days) ->
                         List.of(daylight, tooLow);
 
         RecordingPresenter presenter = new RecordingPresenter();
@@ -109,7 +110,7 @@ class PredictPassesInteractorTest {
     @Test
     void dataAccessFailureProducesErrorInsteadOfSuccess() {
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) -> {
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> {
                     throw new PassPredictionException(
                             "Simulated connection failure");
                 };
@@ -148,7 +149,7 @@ class PredictPassesInteractorTest {
             double minElevationDeg) {
 
         PredictPassesDataAccessInterface dataAccess =
-                (lat, lon, altitude, numberOfDays) -> {
+                (satelliteId, lat, lon, altitude, numberOfDays) -> {
                     throw new AssertionError(
                             "Invalid input must not trigger a data request.");
                 };
@@ -181,7 +182,7 @@ class PredictPassesInteractorTest {
         int[] requestCount = {0};
 
         PredictPassesDataAccessInterface dataAccess =
-                (lat, lon, altitude, numberOfDays) -> {
+                (satelliteId, lat, lon, altitude, numberOfDays) -> {
                     requestCount[0]++;
                     assertEquals(latitude, lat);
                     assertEquals(longitude, lon);
@@ -205,7 +206,7 @@ class PredictPassesInteractorTest {
     @Test
     void nullInputReportsFailureWithoutCallingDataAccess() {
         PredictPassesDataAccessInterface dataAccess =
-                (latitude, longitude, altitudeMeters, days) -> {
+                (satelliteId, lat, lon, altitude, numberOfDays) -> {
                     throw new AssertionError(
                             "Null input must not trigger a data request.");
                 };
@@ -215,6 +216,50 @@ class PredictPassesInteractorTest {
                 new PredictPassesInteractor(dataAccess, presenter);
 
         interactor.execute(null);
+
+        assertFailure(presenter);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {25544, 20580, 48274})
+    void selectedSatelliteIdReachesDataAccess(int requestedId) {
+        int[] requestCount = {0};
+
+        PredictPassesDataAccessInterface dataAccess =
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> {
+                    requestCount[0]++;
+                    assertEquals(requestedId, satelliteId);
+                    return List.of();
+                };
+
+        RecordingPresenter presenter = new RecordingPresenter();
+        PredictPassesInteractor interactor =
+                new PredictPassesInteractor(dataAccess, presenter);
+
+        interactor.execute(new PredictPassesInputData(
+                requestedId,
+                43.65, -79.38, 100.0, 3, 20.0, true));
+
+        assertEquals(1, requestCount[0]);
+        assertSuccess(presenter, List.of());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void invalidSatelliteIdIsRejectedBeforeDataAccess(int requestedId) {
+        PredictPassesDataAccessInterface dataAccess =
+                (satelliteId, latitude, longitude, altitudeMeters, days) -> {
+                    throw new AssertionError(
+                            "Invalid satellite ID must not trigger a data request.");
+                };
+
+        RecordingPresenter presenter = new RecordingPresenter();
+        PredictPassesInteractor interactor =
+                new PredictPassesInteractor(dataAccess, presenter);
+
+        interactor.execute(new PredictPassesInputData(
+                requestedId,
+                43.65, -79.38, 100.0, 3, 20.0, true));
 
         assertFailure(presenter);
     }

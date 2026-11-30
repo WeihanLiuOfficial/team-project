@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import use_case.predict_passes.PredictPassesInputBoundary;
 import use_case.predict_passes.PredictPassesInputData;
 import use_case.predict_passes.PredictPassesOutputBoundary;
@@ -28,6 +29,7 @@ class PredictPassesControllerTest {
                 new PredictPassesController(useCase, output);
 
         controller.execute(
+                25544,
                 " 43.65 ", " -79.38 ", " 100 ", " 3 ", " 20 ");
 
         assertEquals(1, useCase.calls);
@@ -57,6 +59,7 @@ class PredictPassesControllerTest {
                 new PredictPassesController(useCase, output);
 
         controller.execute(
+                25544,
                 latitude, longitude, altitude, days, elevation);
 
         assertEquals(0, useCase.calls);
@@ -73,11 +76,29 @@ class PredictPassesControllerTest {
         PredictPassesController controller =
                 new PredictPassesController(useCase, output);
 
-        controller.execute("100", "-79.38", "100", "3", "20");
+        controller.execute(
+                25544, "100", "-79.38", "100", "3", "20");
 
         assertEquals(1, useCase.calls);
         assertNotNull(useCase.input);
         assertEquals(100.0, useCase.input.getLatitude());
+        assertEquals(0, output.failureCalls);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {25544, 20580, 48274})
+    void selectedSatelliteIdIsPassedToUseCase(int satelliteId) {
+        RecordingUseCase useCase = new RecordingUseCase();
+        RecordingOutput output = new RecordingOutput();
+        PredictPassesController controller =
+                new PredictPassesController(useCase, output);
+
+        controller.execute(
+                satelliteId, "43.65", "-79.38", "100", "3", "20");
+
+        assertEquals(1, useCase.calls);
+        assertNotNull(useCase.input);
+        assertEquals(satelliteId, useCase.input.getSatelliteId());
         assertEquals(0, output.failureCalls);
     }
 
