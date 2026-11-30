@@ -59,7 +59,7 @@ class N2yoPassDataAccessObjectTest {
                 startServer(200, response);
 
         List<SatellitePass> passes =
-                dataAccess.fetchPasses(43.65, -79.38, 100.0, 3);
+                dataAccess.fetchPasses(25544, 43.65, -79.38, 100.0, 3);
 
         assertEquals("GET", receivedMethod.get());
         assertEquals(
@@ -84,7 +84,7 @@ class N2yoPassDataAccessObjectTest {
                 startServer(200, response);
 
         List<SatellitePass> passes =
-                dataAccess.fetchPasses(43.65, -79.38, 100.0, 3);
+                dataAccess.fetchPasses(25544, 43.65, -79.38, 100.0, 3);
 
         assertTrue(passes.isEmpty());
     }
@@ -99,7 +99,7 @@ class N2yoPassDataAccessObjectTest {
         assertThrows(
                 PassPredictionException.class,
                 () -> dataAccess.fetchPasses(
-                        43.65, -79.38, 100.0, 3));
+                        25544, 43.65, -79.38, 100.0, 3));
     }
 
     @Test
@@ -111,7 +111,7 @@ class N2yoPassDataAccessObjectTest {
         assertThrows(
                 PassPredictionException.class,
                 () -> dataAccess.fetchPasses(
-                        43.65, -79.38, 100.0, 3));
+                        25544, 43.65, -79.38, 100.0, 3));
     }
 
     @Test
@@ -123,7 +123,57 @@ class N2yoPassDataAccessObjectTest {
         assertThrows(
                 PassPredictionException.class,
                 () -> dataAccess.fetchPasses(
-                        43.65, -79.38, 100.0, 3));
+                        25544, 43.65, -79.38, 100.0, 3));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {25544, 20580, 48274})
+    void sendsSelectedSatelliteIdInRequest(int requestedId)
+            throws IOException, PassPredictionException {
+        String response =
+                "{\"info\":{\"satid\":" + requestedId
+                        + ",\"satname\":\"TEST SATELLITE\"},\"passes\":[]}";
+
+        N2yoPassDataAccessObject dataAccess =
+                startServer(200, response);
+
+        List<SatellitePass> passes =
+                dataAccess.fetchPasses(
+                        requestedId, 43.65, -79.38, 100.0, 3);
+
+        assertEquals("GET", receivedMethod.get());
+        assertEquals(
+                "/visualpasses/" + requestedId
+                        + "/43.65/-79.38/100.0/3/1/&apiKey=test-key",
+                receivedPath.get());
+        assertTrue(passes.isEmpty());
+    }
+
+    @Test
+    void rejectsResponseForDifferentSatellite() throws IOException {
+        String response =
+                "{\"info\":{\"satid\":25544,"
+                        + "\"satname\":\"SPACE STATION\"},\"passes\":[]}";
+
+        N2yoPassDataAccessObject dataAccess =
+                startServer(200, response);
+
+        assertThrows(
+                PassPredictionException.class,
+                () -> dataAccess.fetchPasses(
+                        20580, 43.65, -79.38, 100.0, 3));
+    }
+
+    @Test
+    void providerZeroCountWithoutPassesArrayReturnsEmptyList()
+            throws IOException, PassPredictionException {
+        String response =
+                "{\"info\":{\"satid\":20580,\"satname\":\"HST\","
+                        + "\"transactionscount\":4,\"passescount\":0}}";
+        N2yoPassDataAccessObject dataAccess = startServer(200, response);
+
+        assertTrue(dataAccess.fetchPasses(
+                20580, 43.65, -79.38, 100.0, 3).isEmpty());
     }
 
     private N2yoPassDataAccessObject startServer(

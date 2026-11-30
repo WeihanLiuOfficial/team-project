@@ -63,7 +63,7 @@ public final class PredictPassesPresenter
         String message;
 
         if (rows.isEmpty()) {
-            message = "No visible ISS passes matched your search.";
+            message = "No visible passes matched your search.";
         }
         else {
             message = "Found " + rows.size() + " matching visual passes.";

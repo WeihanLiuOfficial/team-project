@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Validates a request and selects suitable upcoming ISS passes.
+ * Validates a request and selects suitable upcoming satellite passes.
  */
 public final class PredictPassesInteractor
         implements PredictPassesInputBoundary {
@@ -39,6 +39,7 @@ public final class PredictPassesInteractor
 
         try {
             passes = dataAccess.fetchPasses(
+                    inputData.getSatelliteId(),
                     inputData.getLatitude(),
                     inputData.getLongitude(),
                     inputData.getAltitudeMeters(),
@@ -74,6 +75,11 @@ public final class PredictPassesInteractor
         if (inputData == null) {
             return "Please provide the observation details.";
         }
+
+        if (inputData.getSatelliteId() <= 0) {
+            return "Satellite NORAD ID must be positive.";
+        }
+
 
         if (!isWithinRange(inputData.getLatitude(), -90.0, 90.0)) {
             return "Latitude must be between -90 and 90 degrees.";

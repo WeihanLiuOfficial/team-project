@@ -27,6 +27,7 @@ public final class PredictPassesController {
      * because the use case may perform a network request.
      */
     public void execute(
+            int satelliteId,
             String latitudeText,
             String longitudeText,
             String altitudeText,
@@ -62,6 +63,7 @@ public final class PredictPassesController {
                     Double.parseDouble(minElevationText.strip());
 
             inputData = new PredictPassesInputData(
+                    satelliteId,
                     latitude,
                     longitude,
                     altitudeMeters,

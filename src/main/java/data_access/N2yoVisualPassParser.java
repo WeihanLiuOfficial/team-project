@@ -17,7 +17,7 @@ import java.util.List;
  */
 public final class N2yoVisualPassParser {
 
-    public List<SatellitePass> parse(String json)
+    public List<SatellitePass> parse(String json, int expectedSatelliteId)
             throws PassPredictionException {
 
         if (json == null || json.isBlank()) {
@@ -36,9 +36,9 @@ public final class N2yoVisualPassParser {
 
             int satelliteId = requireNumber(info, "satid").intValueExact();
 
-            if (satelliteId != SatellitePass.ISS_NORAD_ID) {
+            if (satelliteId != expectedSatelliteId) {
                 throw new PassPredictionException(
-                        "The response is not for the ISS.");
+                        "The response does not match the requested satellite.");
             }
 
             JsonElement name = info.get("satname");
@@ -51,6 +51,13 @@ public final class N2yoVisualPassParser {
 
             String satelliteName = name.getAsString();
             JsonElement passesElement = root.get("passes");
+
+            // N2YO omits the array when it explicitly reports zero passes.
+            // Missing data without that confirmation remains an error.
+            if (passesElement == null && info.has("passescount")
+                    && requireNumber(info, "passescount").intValueExact() == 0) {
+                return List.of();
+            }
 
             if (passesElement == null || !passesElement.isJsonArray()) {
                 throw new PassPredictionException(

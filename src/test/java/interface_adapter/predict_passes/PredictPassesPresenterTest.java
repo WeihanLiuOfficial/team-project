@@ -95,7 +95,7 @@ class PredictPassesPresenterTest {
         assertFalse(state.isError());
         assertTrue(state.getRows().isEmpty());
         assertEquals(
-                "No visible ISS passes matched your search.",
+                "No visible passes matched your search.",
                 state.getMessage());
     }
 
