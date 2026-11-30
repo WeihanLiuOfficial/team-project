@@ -3,7 +3,7 @@ name: Member 2 quality
 on:
   pull_request:
   push:
-    branches: [main, codex/member2-entities]
+    branches: [main, feat/member2-mars-journal]
   workflow_dispatch:
 
 permissions:
