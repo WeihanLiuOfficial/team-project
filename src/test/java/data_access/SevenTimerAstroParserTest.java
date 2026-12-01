@@ -73,7 +73,8 @@ class SevenTimerAstroParserTest {
                 "{\"dataseries\":[]}",
                 "{\"dataseries\":\"bad\"}",
                 "{\"dataseries\":[123]}",
-                "{\"init\":\"2026101500\",\"dataseries\":[{\"cloudcover\":1,\"seeing\":1,\"transparency\":1}]}",
+                "{\"init\":\"2026101500\",\"dataseries\":["
+                        + "{\"cloudcover\":1,\"seeing\":1,\"transparency\":1}]}",
                 "{\"dataseries\":[{\"timepoint\":3,\"seeing\":1,\"transparency\":1}]}",
                 "{\"dataseries\":[{\"timepoint\":3,\"cloudcover\":\"2\",\"seeing\":1,\"transparency\":1}]}",
                 "{\"dataseries\":[{\"timepoint\":3,\"cloudcover\":2.5,\"seeing\":1,\"transparency\":1}]}",
