@@ -1,0 +1,43 @@
+target_id,name,object_type,ra_hours,dec_deg,apparent_magnitude,angular_size_arcsec
+M1,Crab Nebula,Supernova Remnant,5.5755,22.0145,8.40,360.0
+M3,Canes Venatici Cluster,Globular Cluster,13.7032,28.3773,6.20,1080.0
+M4,Spider Globular Cluster,Globular Cluster,16.3931,-26.5257,5.60,1560.0
+M5,Rose Cluster,Globular Cluster,15.3092,2.0810,5.60,1380.0
+M6,Butterfly Cluster,Open Cluster,17.6683,-32.2167,4.20,1500.0
+M7,Ptolemy Cluster,Open Cluster,17.8975,-34.7900,3.30,4800.0
+M8,Lagoon Nebula,Emission Nebula,18.0603,-24.3867,6.00,5400.0
+M11,Wild Duck Cluster,Open Cluster,18.8508,-6.2700,6.30,840.0
+M13,Hercules Cluster,Globular Cluster,16.6947,36.4600,5.80,1200.0
+M15,Great Pegasus Cluster,Globular Cluster,21.4995,12.1670,6.20,1080.0
+M16,Eagle Nebula,Emission Nebula,18.3133,-13.8067,6.40,420.0
+M17,Omega Nebula,Emission Nebula,18.3464,-16.1767,6.00,660.0
+M20,Trifid Nebula,Emission Nebula,18.0450,-23.0300,6.30,1680.0
+M22,Sagittarius Cluster,Globular Cluster,18.6066,-23.9047,5.10,1920.0
+M27,Dumbbell Nebula,Planetary Nebula,19.9934,22.7212,7.50,480.0
+M31,Andromeda Galaxy,Galaxy,0.7122,41.2700,3.44,10680.0
+M32,Le Gentil Galaxy,Elliptical Galaxy,0.7116,40.8652,8.10,522.0
+M33,Triangulum Galaxy,Galaxy,1.5641,30.6600,5.72,4380.0
+M35,Shoe-Buckle Cluster,Open Cluster,6.1483,24.3333,5.30,1680.0
+M36,Pinwheel Cluster (Auriga),Open Cluster,5.6050,34.1350,6.30,720.0
+M37,Salt and Pepper Cluster,Open Cluster,5.8725,32.5533,6.20,1440.0
+M38,Starfish Cluster,Open Cluster,5.4783,35.8550,7.40,1260.0
+M41,Little Beehive Cluster,Open Cluster,6.7667,-20.7333,4.50,2280.0
+M42,Orion Nebula,Emission Nebula,5.5881,-5.3900,4.00,5100.0
+M44,Beehive Cluster,Open Cluster,8.6733,19.6667,3.70,5700.0
+M45,Pleiades,Open Cluster,3.7833,24.1167,1.60,6600.0
+M51,Whirlpool Galaxy,Galaxy,13.4980,47.1953,8.40,672.0
+M57,Ring Nebula,Planetary Nebula,18.8931,33.0300,8.80,86.0
+M63,Sunflower Galaxy,Galaxy,13.2637,42.0294,8.60,756.0
+M64,Black Eye Galaxy,Galaxy,12.9455,21.6828,8.50,600.0
+M65,Leo Triplet Galaxy,Galaxy,11.3155,13.0922,9.30,588.0
+M66,Leo Triplet Spiral,Galaxy,11.3375,12.9914,8.90,546.0
+M74,Phantom Galaxy,Galaxy,1.6116,15.7836,9.40,630.0
+M76,Little Dumbbell Nebula,Planetary Nebula,1.7053,51.5700,10.10,162.0
+M81,Bode's Galaxy,Galaxy,9.9259,69.0653,6.94,1614.0
+M82,Cigar Galaxy,Galaxy,9.9312,69.6797,8.41,672.0
+M92,Hercules Secondary Cluster,Globular Cluster,17.2854,43.1359,6.40,840.0
+M97,Owl Nebula,Planetary Nebula,11.2466,55.0190,9.90,204.0
+M101,Pinwheel Galaxy,Galaxy,14.0535,54.3489,7.86,1728.0
+M104,Sombrero Galaxy,Galaxy,12.6665,-11.6231,8.00,522.0
+M108,Surfboard Galaxy,Galaxy,11.1919,55.6742,10.00,522.0
+M110,Edward Young Star Galaxy,Elliptical Galaxy,0.6728,41.6854,8.50,1314.0
