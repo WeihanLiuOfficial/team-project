@@ -24,8 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SessionPlannerPresenterTest {
 
+    private static final TelescopeEquipment SCOPE_50 =
+            new TelescopeEquipment("eq-50", "50mm Refractor", 50.0, 600.0, 25.0, 52.0);
     private static final TelescopeEquipment SCOPE_200 =
             new TelescopeEquipment("eq-200", "200mm Dobsonian", 200.0, 1200.0, 25.0, 52.0);
+    private static final TelescopeEquipment SCOPE_DELETED =
+            new TelescopeEquipment("eq-deleted", "Deleted Scope", 100.0, 800.0, 25.0, 52.0);
 
     private static final ObservationTarget M31 = new ObservationTarget(
             "M31", "Andromeda Galaxy", "Galaxy", 0.7122, 41.27, 3.44, 10680.0)
@@ -86,5 +90,69 @@ class SessionPlannerPresenterTest {
         assertTrue(viewModel.getState().getStatusMessage().contains("Latitude"));
         assertEquals(1, viewModel.getState().getTargetRows().size());
         assertEquals(5, notifications.get());
+    }
+
+    @Test
+    void syncsSelectedEquipmentWhenPlanningOrLoadingAnotherProfile() {
+        SessionPlannerViewModel viewModel = new SessionPlannerViewModel();
+        SessionPlannerPresenter presenter = new SessionPlannerPresenter(viewModel, ZoneOffset.UTC);
+
+        presenter.prepareSuccessView(new ManageEquipmentOutputData(
+                List.of(SCOPE_50, SCOPE_200), SCOPE_200, "Loaded profiles."));
+        long versionAfterLoad = viewModel.getState().getSelectionVersion();
+        assertEquals("eq-200", viewModel.getState().getSelectedEquipment().getId());
+
+        ObservationSession refractorSession = new ObservationSession(
+                "sess-50",
+                Instant.parse("2026-10-15T02:00:00Z"),
+                43.65,
+                -79.38,
+                SCOPE_50,
+                PlanSessionInteractor.OFFLINE_FALLBACK_BANNER,
+                true,
+                List.of(M31));
+        presenter.prepareSuccessView(new PlanSessionOutputData(
+                refractorSession, true, PlanSessionInteractor.OFFLINE_FALLBACK_BANNER));
+        long versionAfterPlan = viewModel.getState().getSelectionVersion();
+        assertTrue(versionAfterPlan > versionAfterLoad);
+        assertEquals("eq-50", viewModel.getState().getSelectedEquipment().getId());
+        assertEquals("2.76\"", viewModel.getState().getSelectedEquipment().getRayleighText());
+
+        presenter.prepareFailView("Invalid latitude.");
+        assertEquals(versionAfterPlan, viewModel.getState().getSelectionVersion());
+        assertEquals("eq-50", viewModel.getState().getSelectedEquipment().getId());
+
+        presenter.prepareSuccessView(new ExportChecklistOutputData(
+                "plan.md", ChecklistFormat.MARKDOWN, "Exported Markdown."));
+        assertEquals(versionAfterPlan, viewModel.getState().getSelectionVersion());
+
+        ObservationSession dobSession = new ObservationSession(
+                "sess-200",
+                Instant.parse("2026-10-15T03:00:00Z"),
+                43.65,
+                -79.38,
+                SCOPE_200,
+                "Clear skies",
+                false,
+                List.of(M31));
+        presenter.prepareSuccessView(new ManageSessionsOutputData(
+                List.of(dobSession, refractorSession), dobSession, "Loaded session."));
+        long versionAfterSessionLoad = viewModel.getState().getSelectionVersion();
+        assertTrue(versionAfterSessionLoad > versionAfterPlan);
+        assertEquals("eq-200", viewModel.getState().getSelectedEquipment().getId());
+
+        ObservationSession deletedScopeSession = new ObservationSession(
+                "sess-del",
+                Instant.parse("2026-10-15T04:00:00Z"),
+                43.65,
+                -79.38,
+                SCOPE_DELETED,
+                "Clear skies",
+                false,
+                List.of(M31));
+        presenter.prepareSuccessView(new ManageSessionsOutputData(
+                List.of(deletedScopeSession), deletedScopeSession, "Loaded old session."));
+        assertEquals(versionAfterSessionLoad, viewModel.getState().getSelectionVersion());
+        assertEquals("eq-200", viewModel.getState().getSelectedEquipment().getId());
     }
 }

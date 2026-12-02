@@ -67,10 +67,12 @@ public final class SessionPlannerPresenter implements
     @Override
     public void prepareSuccessView(PlanSessionOutputData outputData) {
         ObservationSession session = outputData.getSession();
+        EquipmentOption plannedEquipment = toEquipmentOption(session.getEquipment());
         List<TargetRow> rows = toTargetRows(session.getPlannedTargets());
         String statusMessage = "Generated plan with " + rows.size() + " target(s) using "
                 + session.getEquipment().getName() + ".";
         viewModel.updatePlannedSession(
+                plannedEquipment,
                 session,
                 rows,
                 outputData.getStatusBanner(),
@@ -86,6 +88,9 @@ public final class SessionPlannerPresenter implements
         }
 
         ObservationSession loaded = outputData.getSelectedSession().orElse(null);
+        EquipmentOption loadedEquipment = loaded != null
+                ? toEquipmentOption(loaded.getEquipment())
+                : null;
         List<TargetRow> loadedRows = loaded != null
                 ? toTargetRows(loaded.getPlannedTargets())
                 : null;
@@ -95,6 +100,7 @@ public final class SessionPlannerPresenter implements
         viewModel.updateSavedSessions(
                 items,
                 loaded,
+                loadedEquipment,
                 loadedRows,
                 skyBanner,
                 fallback,

@@ -21,6 +21,7 @@ public final class SessionPlannerViewModel {
     private volatile State state = new State(
             List.of(),
             null,
+            0L,
             null,
             List.of(),
             List.of(),
@@ -52,6 +53,7 @@ public final class SessionPlannerViewModel {
         state = new State(
                 equipmentOptions,
                 selectedEquipment,
+                previous.selectionVersion + 1L,
                 previous.currentSession,
                 previous.targetRows,
                 previous.savedSessions,
@@ -63,23 +65,33 @@ public final class SessionPlannerViewModel {
     }
 
     /**
-     * Updates the displayed observation session, ranked target rows, and weather/fallback banner.
+     * Updates the displayed observation session, active equipment selection, ranked target rows,
+     * and weather/fallback banner.
      *
+     * @param selectedEquipment equipment profile used for the plan, or {@code null} to keep current
      * @param session generated or loaded observation session
      * @param targetRows formatted table rows for the session checklist
      * @param skyBanner weather summary or offline-fallback banner text
      * @param offlineFallback {@code true} if optical-only fallback mode is active
      * @param statusMessage status bar message
      */
-    public synchronized void updatePlannedSession(ObservationSession session,
+    public synchronized void updatePlannedSession(EquipmentOption selectedEquipment,
+                                                  ObservationSession session,
                                                   List<TargetRow> targetRows,
                                                   String skyBanner,
                                                   boolean offlineFallback,
                                                   String statusMessage) {
         State previous = state;
+        EquipmentOption nextSelected = selectedEquipment != null
+                ? selectedEquipment
+                : previous.selectedEquipment;
+        long nextSelectionVersion = selectedEquipment != null
+                ? previous.selectionVersion + 1L
+                : previous.selectionVersion;
         state = new State(
                 previous.equipmentOptions,
-                previous.selectedEquipment,
+                nextSelected,
+                nextSelectionVersion,
                 session,
                 targetRows,
                 previous.savedSessions,
@@ -95,6 +107,7 @@ public final class SessionPlannerViewModel {
      *
      * @param savedSessions formatted saved session list items
      * @param loadedSession newly loaded session to display, or {@code null} to keep current view
+     * @param loadedEquipment equipment used by {@code loadedSession}, or {@code null}
      * @param loadedRows formatted rows for {@code loadedSession}, or {@code null}
      * @param skyBanner sky banner for {@code loadedSession}, or {@code null}
      * @param offlineFallback fallback flag for {@code loadedSession}
@@ -102,11 +115,21 @@ public final class SessionPlannerViewModel {
      */
     public synchronized void updateSavedSessions(List<SessionSummaryItem> savedSessions,
                                                  ObservationSession loadedSession,
+                                                 EquipmentOption loadedEquipment,
                                                  List<TargetRow> loadedRows,
                                                  String skyBanner,
                                                  boolean offlineFallback,
                                                  String statusMessage) {
         State previous = state;
+        boolean syncLoadedEquipment = loadedSession != null
+                && loadedEquipment != null
+                && previous.equipmentOptions.contains(loadedEquipment);
+        EquipmentOption nextSelected = syncLoadedEquipment
+                ? loadedEquipment
+                : previous.selectedEquipment;
+        long nextSelectionVersion = syncLoadedEquipment
+                ? previous.selectionVersion + 1L
+                : previous.selectionVersion;
         ObservationSession nextSession = loadedSession != null
                 ? loadedSession
                 : previous.currentSession;
@@ -116,7 +139,8 @@ public final class SessionPlannerViewModel {
 
         state = new State(
                 previous.equipmentOptions,
-                previous.selectedEquipment,
+                nextSelected,
+                nextSelectionVersion,
                 nextSession,
                 nextRows,
                 savedSessions,
@@ -137,6 +161,7 @@ public final class SessionPlannerViewModel {
         state = new State(
                 previous.equipmentOptions,
                 previous.selectedEquipment,
+                previous.selectionVersion,
                 previous.currentSession,
                 previous.targetRows,
                 previous.savedSessions,
@@ -157,6 +182,7 @@ public final class SessionPlannerViewModel {
         state = new State(
                 previous.equipmentOptions,
                 previous.selectedEquipment,
+                previous.selectionVersion,
                 previous.currentSession,
                 previous.targetRows,
                 previous.savedSessions,
@@ -526,6 +552,7 @@ public final class SessionPlannerViewModel {
 
         private final List<EquipmentOption> equipmentOptions;
         private final EquipmentOption selectedEquipment;
+        private final long selectionVersion;
         private final ObservationSession currentSession;
         private final List<TargetRow> targetRows;
         private final List<SessionSummaryItem> savedSessions;
@@ -536,6 +563,7 @@ public final class SessionPlannerViewModel {
 
         private State(List<EquipmentOption> equipmentOptions,
                       EquipmentOption selectedEquipment,
+                      long selectionVersion,
                       ObservationSession currentSession,
                       List<TargetRow> targetRows,
                       List<SessionSummaryItem> savedSessions,
@@ -545,6 +573,7 @@ public final class SessionPlannerViewModel {
                       boolean error) {
             this.equipmentOptions = List.copyOf(equipmentOptions);
             this.selectedEquipment = selectedEquipment;
+            this.selectionVersion = selectionVersion;
             this.currentSession = currentSession;
             this.targetRows = List.copyOf(targetRows);
             this.savedSessions = List.copyOf(savedSessions);
@@ -570,6 +599,16 @@ public final class SessionPlannerViewModel {
          */
         public EquipmentOption getSelectedEquipment() {
             return selectedEquipment;
+        }
+
+        /**
+         * Returns a monotonically increasing version incremented whenever the model explicitly
+         * sets or switches the active equipment selection.
+         *
+         * @return equipment selection version counter
+         */
+        public long getSelectionVersion() {
+            return selectionVersion;
         }
 
         /**

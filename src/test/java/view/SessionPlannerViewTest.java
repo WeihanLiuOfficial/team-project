@@ -105,4 +105,68 @@ class SessionPlannerViewTest {
         assertTrue(mdContent.contains("# Observation Session Checklist"));
         assertTrue(mdContent.contains("200mm Dobsonian"));
     }
+
+    @Test
+    void preservesSwitchedEquipmentProfileAcrossPlanErrorsAndSessionReloads() throws Exception {
+        AtomicReference<SessionPlannerView> viewRef = new AtomicReference<>();
+        SwingUtilities.invokeAndWait(() -> {
+            SessionPlannerView panel = SessionPlannerAppBuilder.buildPanel(
+                    new InMemoryEquipmentDataAccessObject(),
+                    new InMemorySessionDataAccessObject(),
+                    new MessierCatalogCsvGateway(),
+                    (lat, lon, time) -> new SkyConditions(1, 1, 1),
+                    new FileChecklistWriter(),
+                    Clock.fixed(SPEC_TIME, ZoneOffset.UTC),
+                    ZoneOffset.UTC);
+            viewRef.set(panel);
+        });
+
+        SessionPlannerView view = viewRef.get();
+        SessionPlannerController controller = view.getController();
+
+        SwingUtilities.invokeAndWait(() -> {
+            controller.saveEquipment(null, "50mm Refractor", "50", "600", "25", "52");
+            String refractorId = view.getSelectedEquipmentId();
+            controller.saveEquipment(null, "200mm Dobsonian", "200", "1200", "25", "52");
+            String dobId = view.getSelectedEquipmentId();
+            assertEquals("0.69\"", view.getRayleighGaugeText());
+
+            controller.generatePlan(dobId, "43.65", "-79.38", "2026-10-15T02:00:00Z", "15.0");
+            String dobSessionId =
+                    view.getViewModel().getState().getCurrentSession().getSessionId();
+            controller.saveSession(view.getViewModel().getState().getCurrentSession());
+
+            // Switch dropdown manually to 50mm Refractor and ensure errors do not snap it back
+            view.selectEquipmentById(refractorId);
+            assertEquals(refractorId, view.getSelectedEquipmentId());
+            assertEquals("2.76\"", view.getRayleighGaugeText());
+            assertEquals("11.19 mag", view.getLimitingMagGaugeText());
+
+            controller.generatePlan(
+                    refractorId, "999", "-79.38", "2026-10-15T02:00:00Z", "15.0");
+            assertEquals(refractorId, view.getSelectedEquipmentId());
+            assertEquals("2.76\"", view.getRayleighGaugeText());
+
+            // Generating a valid plan with 50mm Refractor keeps 50mm selected and gauges synced
+            controller.generatePlan(
+                    refractorId, "43.65", "-79.38", "2026-10-15T02:00:00Z", "15.0");
+            assertEquals(refractorId, view.getSelectedEquipmentId());
+            assertEquals("2.76\"", view.getRayleighGaugeText());
+            assertEquals("11.19 mag", view.getLimitingMagGaugeText());
+
+            // Loading the saved 200mm session switches dropdown and gauges back to 200mm Dobsonian
+            controller.selectSavedSession(dobSessionId);
+            assertEquals(dobId, view.getSelectedEquipmentId());
+            assertEquals("0.69\"", view.getRayleighGaugeText());
+            assertEquals("14.21 mag", view.getLimitingMagGaugeText());
+
+            // Editing the active profile refreshes optical gauges immediately with new values
+            controller.saveEquipment(dobId, "250mm Dobsonian", "250", "1250", "25", "52");
+            assertEquals(dobId, view.getSelectedEquipmentId());
+            assertEquals("0.55\"", view.getRayleighGaugeText());
+            assertEquals("14.69 mag", view.getLimitingMagGaugeText());
+
+            view.disposeView();
+        });
+    }
 }
