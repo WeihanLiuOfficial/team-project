@@ -60,7 +60,8 @@ class ExportChecklistInteractorTest {
         assertEquals("plan.csv", writer.writtenPath);
         assertTrue(writer.writtenContent.startsWith("target_id,name,object_type,"));
         assertTrue(writer.writtenContent.contains("\"Andromeda, \"\"Great\"\" Galaxy\""));
-        assertTrue(writer.writtenContent.contains("M57,Ring Nebula,Planetary Nebula,49.40,8.80,86.0,Resolvable,Yes,77.49"));
+        assertTrue(writer.writtenContent.contains(
+                "M57,Ring Nebula,Planetary Nebula,49.40,8.80,86.0,Resolvable,Yes,77.49"));
         assertTrue(writer.writtenContent.contains("\"Hercules\nCluster\""));
         assertTrue(writer.writtenContent.contains(",N/A,N/A,N/A"));
     }
@@ -81,7 +82,9 @@ class ExportChecklistInteractorTest {
         assertTrue(writer.writtenContent.contains("200mm Dobsonian"));
         assertTrue(writer.writtenContent.contains("Clear skies"));
         assertTrue(writer.writtenContent.contains("| [ ] | M31 |"));
-        assertTrue(writer.writtenContent.contains("| [ ] | M57 | Ring Nebula | Planetary Nebula | 49.40 | 8.80 | Resolvable | Yes | 77.49 |"));
+        assertTrue(writer.writtenContent.contains(
+                "| [ ] | M57 | Ring Nebula | Planetary Nebula | 49.40 | 8.80 "
+                        + "| Resolvable | Yes | 77.49 |"));
         assertTrue(writer.writtenContent.contains("| N/A | 5.80 | N/A | N/A | N/A |"));
     }
 
