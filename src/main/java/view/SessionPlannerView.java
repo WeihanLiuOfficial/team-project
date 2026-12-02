@@ -109,6 +109,7 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
     private final JLabel statusLabel = new JLabel("Ready.");
 
     private boolean updatingCombo;
+    private long lastRenderedSelectionVersion = -1L;
     private SwingWorker<Void, Void> activePlanWorker;
 
     /**
@@ -160,8 +161,6 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
     }
 
     private JPanel buildHeaderSection() {
-        JPanel header = new JPanel(new BorderLayout(SMALL_GAP, SMALL_GAP));
-
         JPanel topControls = new JPanel(new BorderLayout(SMALL_GAP, SMALL_GAP));
         topControls.add(buildEquipmentPanel(), BorderLayout.NORTH);
         topControls.add(buildOpticalGaugePanel(), BorderLayout.CENTER);
@@ -171,6 +170,7 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
         skyBannerLabel.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
         skyBannerLabel.setFont(skyBannerLabel.getFont().deriveFont(Font.BOLD));
 
+        JPanel header = new JPanel(new BorderLayout(SMALL_GAP, SMALL_GAP));
         header.add(topControls, BorderLayout.CENTER);
         header.add(skyBannerLabel, BorderLayout.SOUTH);
         return header;
@@ -310,11 +310,11 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
 
     private void triggerGeneratePlanAsync() {
         EquipmentOption selected = (EquipmentOption) equipmentCombo.getSelectedItem();
-        String equipmentId = selected != null ? selected.getId() : null;
-        String latText = latitudeField.getText();
-        String lonText = longitudeField.getText();
-        String timeText = observationTimeField.getText();
-        String minAltText = minAltitudeField.getText();
+        final String equipmentId = selected != null ? selected.getId() : null;
+        final String latText = latitudeField.getText();
+        final String lonText = longitudeField.getText();
+        final String timeText = observationTimeField.getText();
+        final String minAltText = minAltitudeField.getText();
 
         generatePlanButton.setEnabled(false);
         statusLabel.setForeground(STATUS_OK_FG);
@@ -358,15 +358,21 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
             for (EquipmentOption option : state.getEquipmentOptions()) {
                 equipmentComboModel.addElement(option);
             }
-            EquipmentOption targetSelection = state.getSelectedEquipment();
-            if (targetSelection != null && state.getEquipmentOptions().contains(targetSelection)) {
-                equipmentCombo.setSelectedItem(targetSelection);
-            } else if (currentComboSelection != null
-                    && state.getEquipmentOptions().contains(currentComboSelection)) {
-                equipmentCombo.setSelectedItem(currentComboSelection);
+            EquipmentOption freshTarget =
+                    findOptionById(state.getEquipmentOptions(), state.getSelectedEquipment());
+            EquipmentOption freshCurrent =
+                    findOptionById(state.getEquipmentOptions(), currentComboSelection);
+            boolean selectionUpdated = state.getSelectionVersion() != lastRenderedSelectionVersion;
+            if (selectionUpdated && freshTarget != null) {
+                equipmentCombo.setSelectedItem(freshTarget);
+            } else if (freshCurrent != null) {
+                equipmentCombo.setSelectedItem(freshCurrent);
+            } else if (freshTarget != null) {
+                equipmentCombo.setSelectedItem(freshTarget);
             } else if (!state.getEquipmentOptions().isEmpty()) {
                 equipmentCombo.setSelectedIndex(0);
             }
+            lastRenderedSelectionVersion = state.getSelectionVersion();
         } finally {
             updatingCombo = false;
         }
@@ -420,12 +426,40 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
         trueFovValueLabel.setText(option.getTrueFovText());
     }
 
+    private static EquipmentOption findOptionById(List<EquipmentOption> options,
+                                                  EquipmentOption target) {
+        if (target == null) {
+            return null;
+        }
+        for (EquipmentOption option : options) {
+            if (Objects.equals(option.getId(), target.getId())) {
+                return option;
+            }
+        }
+        return null;
+    }
+
     SessionPlannerController getController() {
         return controller;
     }
 
     SessionPlannerViewModel getViewModel() {
         return viewModel;
+    }
+
+    void selectEquipmentById(String equipmentId) {
+        for (int index = 0; index < equipmentComboModel.getSize(); index++) {
+            EquipmentOption option = equipmentComboModel.getElementAt(index);
+            if (option != null && Objects.equals(option.getId(), equipmentId)) {
+                equipmentCombo.setSelectedIndex(index);
+                return;
+            }
+        }
+    }
+
+    String getSelectedEquipmentId() {
+        EquipmentOption selected = (EquipmentOption) equipmentCombo.getSelectedItem();
+        return selected != null ? selected.getId() : null;
     }
 
     int getChecklistRowCount() {
