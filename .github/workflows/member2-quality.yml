@@ -1,0 +1,36 @@
+name: Member 2 quality
+
+on:
+  pull_request:
+  push:
+    branches: [main, feat/member2-mars-journal]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Java 11
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '11'
+          cache: maven
+      - name: Test, check style and verify Member 2 core coverage
+        run: mvn --batch-mode --no-transfer-progress -Pmember2-quality clean verify
+      - name: Upload test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: member2-quality-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+            target/checkstyle-result.xml
+          if-no-files-found: warn
+          retention-days: 14
