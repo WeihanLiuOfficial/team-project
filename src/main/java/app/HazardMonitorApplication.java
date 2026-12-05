@@ -3,15 +3,17 @@ package app;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.time.LocalDate;
+import java.nio.file.Path;
+import java.time.Clock;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
-import view.HazardMonitorView;
 
 /**
  * Standalone launcher for the NEO hazard monitor, until the team's main window exists.
- * Reads the NASA API key from the {@code NASA_API_KEY} environment variable.
+ * Reads the NASA API key from the {@code NASA_API_KEY} environment variable and stores the
+ * watchlist in {@code ~/.astroplan/watchlist.json}.
  */
 public final class HazardMonitorApplication {
 
@@ -27,18 +29,21 @@ public final class HazardMonitorApplication {
                         "Missing API key", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            HazardMonitorView view = HazardMonitorAppBuilder.buildView(apiKey, LocalDate.now());
+            Path watchlistFile = Path.of(System.getProperty("user.home"),
+                    ".astroplan", "watchlist.json");
+            JTabbedPane tabs = HazardMonitorAppBuilder.buildTabs(
+                    apiKey, watchlistFile, Clock.systemDefaultZone());
 
             JFrame frame = new JFrame("NEO Hazard Monitor");
             frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            frame.setContentPane(view);
+            frame.setContentPane(tabs);
             frame.setSize(1200, 720);
             frame.setMinimumSize(new Dimension(950, 600));
             frame.setLocationRelativeTo(null);
             frame.addWindowListener(new WindowAdapter() {
                 @Override
                 public void windowClosed(WindowEvent event) {
-                    view.disposeView();
+                    HazardMonitorAppBuilder.dispose(tabs);
                 }
             });
             frame.setVisible(true);

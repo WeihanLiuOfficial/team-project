@@ -2,6 +2,7 @@ package interface_adapter.scan_hazards;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,6 +31,7 @@ class ScanHazardsPresenterTest {
         presenter.prepareSuccessView(output(List.of(CB21), 0));
 
         HazardRow row = viewModel.getState().getRows().get(0);
+        assertSame(CB21, row.getHazard());
         assertEquals("2138971", row.getId());
         assertEquals("138971 (2001 CB21)", row.getName());
         assertEquals("2026-12-07", row.getApproachDate());
