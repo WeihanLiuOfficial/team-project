@@ -166,6 +166,13 @@ class SessionPlannerViewTest {
             assertEquals("0.55\"", view.getRayleighGaugeText());
             assertEquals("14.69 mag", view.getLimitingMagGaugeText());
 
+            // Prefilling observer location and time updates fields and status bar cleanly
+            view.prefillObserverAndTime(43.6512, -79.3832, SPEC_TIME, "ISS pass");
+            assertEquals("43.6512", view.getLatitudeInput());
+            assertEquals("-79.3832", view.getLongitudeInput());
+            assertEquals("2026-10-15T02:00:00Z", view.getObservationTimeInput());
+            assertTrue(view.getStatusText().contains("ISS pass"));
+
             view.disposeView();
         });
     }

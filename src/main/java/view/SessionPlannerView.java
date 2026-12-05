@@ -35,7 +35,9 @@ import java.awt.GridLayout;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
+import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -145,6 +147,75 @@ public final class SessionPlannerView extends JPanel implements PropertyChangeLi
         if (activePlanWorker != null && !activePlanWorker.isDone()) {
             activePlanWorker.cancel(true);
         }
+    }
+
+    /**
+     * Prefills the observer coordinate and UTC timestamp inputs (for example, from a selected
+     * satellite pass in the unified application) without triggering a network request automatically.
+     *
+     * @param latitude observer latitude in degrees
+     * @param longitude observer longitude in degrees
+     * @param observationTime UTC observation timestamp (ignored if {@code null})
+     * @param sourceLabel optional human-readable source label shown in the status bar
+     */
+    public void prefillObserverAndTime(double latitude,
+                                       double longitude,
+                                       Instant observationTime,
+                                       String sourceLabel) {
+        Runnable apply = () -> {
+            latitudeField.setText(String.format(Locale.ROOT, "%.4f", latitude));
+            longitudeField.setText(String.format(Locale.ROOT, "%.4f", longitude));
+            if (observationTime != null) {
+                observationTimeField.setText(observationTime.toString());
+            }
+            String origin = (sourceLabel == null || sourceLabel.isBlank())
+                    ? "another tab"
+                    : sourceLabel.trim();
+            statusLabel.setForeground(STATUS_OK_FG);
+            statusLabel.setText("Prefilled observer location and time from " + origin
+                    + " - click Generate Plan.");
+        };
+        if (SwingUtilities.isEventDispatchThread()) {
+            apply.run();
+        } else {
+            SwingUtilities.invokeLater(apply);
+        }
+    }
+
+    /**
+     * Returns the current text in the latitude input field.
+     *
+     * @return latitude field text
+     */
+    public String getLatitudeInput() {
+        return latitudeField.getText();
+    }
+
+    /**
+     * Returns the current text in the longitude input field.
+     *
+     * @return longitude field text
+     */
+    public String getLongitudeInput() {
+        return longitudeField.getText();
+    }
+
+    /**
+     * Returns the current text in the observation time input field.
+     *
+     * @return observation time field text
+     */
+    public String getObservationTimeInput() {
+        return observationTimeField.getText();
+    }
+
+    /**
+     * Returns the current footer status message text.
+     *
+     * @return status label text
+     */
+    public String getStatusText() {
+        return statusLabel.getText();
     }
 
     @Override
