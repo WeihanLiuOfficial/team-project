@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.Strictness;
 import entity.JournalEntry;
 import entity.MissionObservation;
 import entity.ResearchAnnotation;
@@ -27,7 +27,8 @@ import java.util.Map;
 /** JSON persistence that validates loaded records and replaces files only after a complete write. */
 public final class JsonJournalDataAccess implements JournalDataAccess {
     private final Path file;
-    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final Gson gson = new GsonBuilder()
+            .setStrictness(Strictness.STRICT).setPrettyPrinting().create();
 
     public JsonJournalDataAccess(Path file) { this.file = file.toAbsolutePath(); }
 
@@ -35,7 +36,7 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
     public synchronized List<JournalEntry> load() throws JournalException {
         if (Files.notExists(file)) { return List.of(); }
         try {
-            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            JsonObject root = gson.fromJson(Files.readString(file), JsonObject.class);
             if (requireInteger(root.get("version")) != 1) {
                 throw new IllegalArgumentException("Unsupported journal version.");
             }

@@ -94,6 +94,23 @@ class MarsDataAccessTest {
     }
 
     @Test
+    void rejectsLenientJsonSyntaxAndPreservesOriginalBytes() throws Exception {
+        Path file = directory.resolve("malformed.json");
+        JsonJournalDataAccess dao = new JsonJournalDataAccess(file);
+        for (String malformed : List.of("{version:1, entries:[]}",
+                "{'version':1, 'entries':[]}",
+                "{\"version\":1, /* comment */ \"entries\":[]}",
+                "{\"version\":1,\"entries\":[]} trailing",
+                "{\"version\":1,\"entries\":[]} {}")) {
+            byte[] original = malformed.getBytes(StandardCharsets.UTF_8);
+            Files.write(file, original);
+            assertThrows(JournalException.class, dao::load, malformed);
+            assertThrows(JournalException.class, () -> dao.save(entry("a", "new")), malformed);
+            assertArrayEquals(original, Files.readAllBytes(file), malformed);
+        }
+    }
+
+    @Test
     void reportsUnwritableDestination() throws Exception {
         Path parent = directory.resolve("file");
         Files.writeString(parent, "not a directory");
