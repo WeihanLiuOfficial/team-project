@@ -16,6 +16,7 @@ public final class ObservationReminder {
     private final int leadMinutes;
     private final boolean notified;
 
+    /** Creates a saved observation after validating its identity, location, times, and lead time. */
     public ObservationReminder(String id, int satelliteId, String satelliteName,
                                long startTime, long endTime, double latitude,
                                double longitude, double altitudeMeters,
@@ -93,6 +94,7 @@ public final class ObservationReminder {
         return startTime - leadMinutes * 60L;
     }
 
+    /** Checks whether an unnotified reminder is due before the pass starts, using UTC epoch seconds. */
     public boolean isDue(long now) {
         return !notified && now >= getReminderTime() && now < startTime;
     }
@@ -105,6 +107,7 @@ public final class ObservationReminder {
                 && altitudeMeters == other.altitudeMeters;
     }
 
+    /** Returns a copy of this observation with its notification flag set. */
     public ObservationReminder markNotified() {
         return new ObservationReminder(id, satelliteId, satelliteName, startTime, endTime,
                 latitude, longitude, altitudeMeters, leadMinutes, true);

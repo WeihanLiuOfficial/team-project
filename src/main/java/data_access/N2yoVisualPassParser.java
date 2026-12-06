@@ -17,6 +17,7 @@ import java.util.List;
  */
 public final class N2yoVisualPassParser {
 
+    /** Parses visual passes for the requested satellite, rejecting malformed API responses. */
     public List<SatellitePass> parse(String json, int expectedSatelliteId)
             throws PassPredictionException {
 

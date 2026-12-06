@@ -29,6 +29,7 @@ import java.time.ZoneId;
 public final class SatelliteTrackerAppBuilder {
     private SatelliteTrackerAppBuilder() {}
 
+    /** Builds the satellite window with cached predictions and persistent reminders. */
     public static JFrame build(String apiKey, Path reminderFile, Clock clock, ZoneId displayZone) {
         PredictPassesDataAccessInterface predictions = new CachingPassDataAccessObject(
                 new N2yoPassDataAccessObject(apiKey), clock, Duration.ofMinutes(5));

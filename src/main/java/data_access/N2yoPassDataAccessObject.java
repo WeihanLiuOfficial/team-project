@@ -31,6 +31,7 @@ public final class N2yoPassDataAccessObject
     private final URI baseUri;
     private final N2yoVisualPassParser parser;
 
+    /** Creates an N2YO client with the supplied API key and a ten-second connection timeout. */
     public N2yoPassDataAccessObject(String apiKey) {
         this(
                 apiKey,

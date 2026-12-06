@@ -51,6 +51,7 @@ public final class ReminderView extends JPanel {
     private boolean busy;
     private boolean disposed;
 
+    /** Builds the saved-session controls and registers display and notification listeners. */
     public ReminderView(ReminderController controller, ReminderViewModel viewModel,
                         String storagePath, String zoneName) {
         this.controller = controller;
@@ -229,6 +230,7 @@ public final class ReminderView extends JPanel {
         refreshButton.setEnabled(!busy);
     }
 
+    /** Stops monitoring, detaches listeners, and cancels the active UI worker. */
     public void disposeView() {
         disposed = true;
         timer.stop();

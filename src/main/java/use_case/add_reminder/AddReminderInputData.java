@@ -11,6 +11,7 @@ public final class AddReminderInputData {
     public final double altitudeMeters;
     public final int leadMinutes;
 
+    /** Carries the selected pass, observer location, and requested lead time into the use case. */
     public AddReminderInputData(int satelliteId, String satelliteName, long startTime,
                                long endTime, double latitude, double longitude,
                                double altitudeMeters, int leadMinutes) {

@@ -19,6 +19,7 @@ public final class PredictPassesInteractor
     private final PredictPassesDataAccessInterface dataAccess;
     private final PredictPassesOutputBoundary presenter;
 
+    /** Connects the prediction data source and the presenter used to report results. */
     public PredictPassesInteractor(
             PredictPassesDataAccessInterface dataAccess,
             PredictPassesOutputBoundary presenter) {

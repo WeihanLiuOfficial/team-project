@@ -5,5 +5,6 @@ package use_case.predict_passes;
  */
 public interface PredictPassesInputBoundary {
 
+    /** Processes a prediction request and reports its outcome through the output boundary. */
     void execute(PredictPassesInputData inputData);
 }

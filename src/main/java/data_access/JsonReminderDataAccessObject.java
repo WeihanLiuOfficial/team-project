@@ -27,6 +27,7 @@ public final class JsonReminderDataAccessObject implements ReminderDataAccessInt
     private final Path file;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
+    /** Creates reminder storage using the absolute path of the supplied JSON file. */
     public JsonReminderDataAccessObject(Path file) {
         this.file = file.toAbsolutePath();
     }

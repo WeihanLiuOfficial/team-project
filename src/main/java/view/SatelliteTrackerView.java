@@ -83,6 +83,7 @@ public final class SatelliteTrackerView extends JPanel {
     private boolean busy;
     private boolean disposed;
 
+    /** Builds the prediction controls and connects selection actions to the supplied callback. */
     public SatelliteTrackerView(
             PredictPassesController controller,
             PredictPassesViewModel viewModel,

@@ -16,6 +16,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
     private final AddReminderOutputBoundary presenter;
     private final Clock clock;
 
+    /** Connects reminder storage, presentation, and the clock used to determine due times. */
     public AddReminderInteractor(ReminderDataAccessInterface dataAccess,
                                  AddReminderOutputBoundary presenter, Clock clock) {
         this.dataAccess = Objects.requireNonNull(dataAccess);

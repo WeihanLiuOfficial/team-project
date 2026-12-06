@@ -11,6 +11,7 @@ public final class PassSelection {
     public final double longitude;
     public final double altitudeMeters;
 
+    /** Captures a predicted pass and its observer location for saving a reminder. */
     public PassSelection(int satelliteId, String satelliteName, long startTime, long endTime,
                          double maxElevation, double latitude, double longitude,
                          double altitudeMeters) {

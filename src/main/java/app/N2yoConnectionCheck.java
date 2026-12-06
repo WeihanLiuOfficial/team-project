@@ -17,6 +17,7 @@ public final class N2yoConnectionCheck {
     private N2yoConnectionCheck() {
     }
 
+    /** Runs a console prediction check using the N2YO_API_KEY environment variable. */
     public static void main(String[] args) {
         String apiKey = System.getenv("N2YO_API_KEY");
 

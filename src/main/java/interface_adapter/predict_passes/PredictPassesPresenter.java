@@ -22,6 +22,7 @@ public final class PredictPassesPresenter
     private final PredictPassesViewModel viewModel;
     private final DateTimeFormatter timeFormatter;
 
+    /** Creates a presenter that formats predictions in the supplied display zone. */
     public PredictPassesPresenter(
             PredictPassesViewModel viewModel,
             ZoneId displayZone) {

@@ -14,10 +14,12 @@ public final class PredictPassesOutputData {
     private final double longitude;
     private final double altitudeMeters;
 
+    /** Copies prediction results with the default observer coordinates of zero. */
     public PredictPassesOutputData(List<SatellitePass> passes) {
         this(passes, 0, 0, 0);
     }
 
+    /** Copies prediction results together with the location used for the search. */
     public PredictPassesOutputData(List<SatellitePass> passes, double latitude,
                                    double longitude, double altitudeMeters) {
         Objects.requireNonNull(passes, "Pass list must not be null.");

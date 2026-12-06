@@ -12,6 +12,7 @@ public final class ReminderOutputData {
     public final double longitude;
     public final String status;
 
+    /** Copies reminder details and derives its status at the supplied UTC epoch second. */
     public ReminderOutputData(ObservationReminder reminder, long now) {
         id = reminder.getId();
         satelliteName = reminder.getSatelliteName();

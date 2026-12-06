@@ -14,6 +14,7 @@ public final class PredictPassesController {
     private final PredictPassesInputBoundary useCase;
     private final PredictPassesOutputBoundary outputBoundary;
 
+    /** Connects prediction requests and input errors to the use case boundaries. */
     public PredictPassesController(
             PredictPassesInputBoundary useCase,
             PredictPassesOutputBoundary outputBoundary) {
