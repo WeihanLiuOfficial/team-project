@@ -19,6 +19,12 @@ public final class ViewWatchlistInteractor implements ViewWatchlistInputBoundary
     private final WatchlistDataAccessInterface dataAccess;
     private final ViewWatchlistOutputBoundary presenter;
 
+    /**
+     * Creates the interactor.
+     *
+     * @param dataAccess where the watchlist is stored
+     * @param presenter receives the result
+     */
     public ViewWatchlistInteractor(WatchlistDataAccessInterface dataAccess,
                                    ViewWatchlistOutputBoundary presenter) {
         this.dataAccess = Objects.requireNonNull(dataAccess);
@@ -30,8 +36,7 @@ public final class ViewWatchlistInteractor implements ViewWatchlistInputBoundary
         List<WatchlistEntry> entries;
         try {
             entries = new ArrayList<>(dataAccess.loadAll());
-        }
-        catch (WatchlistStorageException exception) {
+        } catch (WatchlistStorageException exception) {
             presenter.prepareFailView("Could not read the watchlist.");
             return;
         }

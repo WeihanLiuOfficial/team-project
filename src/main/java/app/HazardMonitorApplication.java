@@ -20,6 +20,12 @@ public final class HazardMonitorApplication {
     private HazardMonitorApplication() {
     }
 
+    /**
+     * Starts the application. The NASA API key is read from the
+     * {@code NASA_API_KEY} environment variable.
+     *
+     * @param args ignored
+     */
     public static void main(String[] args) {
         String apiKey = System.getenv("NASA_API_KEY");
         SwingUtilities.invokeLater(() -> {

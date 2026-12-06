@@ -37,8 +37,7 @@ public final class NeoWsFeedParser {
         JsonElement root;
         try {
             root = JsonParser.parseString(json);
-        }
-        catch (JsonParseException exception) {
+        } catch (JsonParseException exception) {
             throw brokenResponse("NASA returned a response that is not JSON.");
         }
         if (!root.isJsonObject() || !isObject(root.getAsJsonObject().get("near_earth_objects"))) {
@@ -55,8 +54,7 @@ public final class NeoWsFeedParser {
             for (JsonElement record : day.getValue().getAsJsonArray()) {
                 try {
                     hazards.add(toHazard(record));
-                }
-                catch (IllegalArgumentException | DateTimeParseException exception) {
+                } catch (IllegalArgumentException | DateTimeParseException exception) {
                     skipped++;
                 }
             }
