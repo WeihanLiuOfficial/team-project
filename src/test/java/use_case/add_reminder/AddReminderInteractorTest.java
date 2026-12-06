@@ -154,6 +154,39 @@ class AddReminderInteractorTest {
         assertEquals(1, output.rows.size());
     }
 
+    @Test
+    void failedLoadReportsStorageErrorWithoutWritingOrAlerting() {
+        ReminderDataAccessInterface store = new ReminderDataAccessInterface() {
+            @Override
+            public List<ObservationReminder> load() throws ReminderStorageException {
+                throw new ReminderStorageException("Simulated read failure", null);
+            }
+
+            @Override
+            public void save(List<ObservationReminder> reminders) {
+                fail("A failed load must not overwrite stored reminders.");
+            }
+        };
+        new AddReminderInteractor(store, output, clock).load();
+        assertTrue(output.error);
+        assertTrue(output.message.contains("Cannot read or save reminders"));
+        assertTrue(output.rows.isEmpty());
+        assertTrue(output.alerts.isEmpty());
+    }
+
+    @Test
+    void failedDeleteWriteKeepsExistingReminder() {
+        MemoryStore store = new MemoryStore();
+        ObservationReminder saved = new ObservationReminder("saved", 25544, "ISS",
+                2000, 2300, 0, 0, 0, 5, false);
+        store.items = List.of(saved);
+        store.failSave = true;
+        new AddReminderInteractor(store, output, clock).delete("saved");
+        assertTrue(output.error);
+        assertEquals(List.of(saved), store.items);
+        assertTrue(output.alerts.isEmpty());
+    }
+
     private static final class MemoryStore implements ReminderDataAccessInterface {
         private List<ObservationReminder> items = List.of();
         private boolean failSave;
