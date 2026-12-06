@@ -5,6 +5,7 @@ public final class LoadJournalInteractor implements LoadJournalInputBoundary {
     private final JournalDataAccess data;
     private final JournalOutputBoundary output;
 
+    /** Connects journal persistence and the presenter for loading saved entries. */
     public LoadJournalInteractor(JournalDataAccess data, JournalOutputBoundary output) {
         this.data = data;
         this.output = output;
@@ -12,7 +13,10 @@ public final class LoadJournalInteractor implements LoadJournalInputBoundary {
 
     @Override
     public void execute() {
-        try { output.journalLoaded(data.load()); }
-        catch (JournalException exception) { output.failed(exception.getMessage()); }
+        try {
+            output.journalLoaded(data.load());
+        } catch (JournalException exception) {
+            output.failed(exception.getMessage());
+        }
     }
 }
