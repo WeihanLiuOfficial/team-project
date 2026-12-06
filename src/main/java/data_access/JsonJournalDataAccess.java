@@ -6,9 +6,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.Strictness;
+
 import entity.JournalEntry;
 import entity.MissionObservation;
 import entity.ResearchAnnotation;
+
 import use_case.mars_journal.JournalDataAccess;
 import use_case.mars_journal.JournalException;
 
@@ -24,17 +26,24 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** JSON persistence that validates loaded records and replaces files only after a complete write. */
+/**
+ * JSON persistence that validates loaded records and replaces files only after a complete write.
+ */
 public final class JsonJournalDataAccess implements JournalDataAccess {
     private final Path file;
-    private final Gson gson = new GsonBuilder()
-            .setStrictness(Strictness.STRICT).setPrettyPrinting().create();
+    private final Gson gson =
+            new GsonBuilder().setStrictness(Strictness.STRICT).setPrettyPrinting().create();
 
-    public JsonJournalDataAccess(Path file) { this.file = file.toAbsolutePath(); }
+    /** Creates a journal store at the supplied path, resolved to an absolute location. */
+    public JsonJournalDataAccess(Path file) {
+        this.file = file.toAbsolutePath();
+    }
 
     @Override
     public synchronized List<JournalEntry> load() throws JournalException {
-        if (Files.notExists(file)) { return List.of(); }
+        if (Files.notExists(file)) {
+            return List.of();
+        }
         try {
             JsonObject root = gson.fromJson(Files.readString(file), JsonObject.class);
             if (requireInteger(root.get("version")) != 1) {
@@ -44,41 +53,41 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
             for (JsonElement value : root.getAsJsonArray("entries")) {
                 JsonObject row = value.getAsJsonObject();
                 String id = requireString(row.get("photoId"));
-                MissionObservation photo = new MissionObservation(id,
-                        requireInteger(row.get("sol")),
-                        requireString(row.get("camera")),
-                        Instant.parse(requireString(row.get("dateTaken"))),
-                        requireString(row.get("imageUrl")));
+                MissionObservation photo =
+                        new MissionObservation(
+                                id,
+                                requireInteger(row.get("sol")),
+                                requireString(row.get("camera")),
+                                Instant.parse(requireString(row.get("dateTaken"))),
+                                requireString(row.get("imageUrl")));
                 List<String> tags = new ArrayList<>();
                 for (JsonElement tag : row.getAsJsonArray("tags")) {
                     tags.add(requireString(tag));
                 }
-                ResearchAnnotation annotation = new ResearchAnnotation(id,
-                        requireString(row.get("notes")), tags);
+                ResearchAnnotation annotation =
+                        new ResearchAnnotation(id, requireString(row.get("notes")), tags);
                 if (entries.putIfAbsent(photo.getPhotoId(), new JournalEntry(photo, annotation))
                         != null) {
                     throw new IllegalArgumentException("Duplicate photo ID.");
                 }
             }
             return List.copyOf(entries.values());
-        }
-        catch (IOException | RuntimeException exception) {
-            throw new JournalException("Cannot read the journal at " + file
-                    + ". Existing data has not been changed.", exception);
+        } catch (IOException | RuntimeException exception) {
+            throw new JournalException(
+                    "Cannot read the journal at " + file + ". Existing data has not been changed.",
+                    exception);
         }
     }
 
     private static String requireString(JsonElement value) {
-        if (value == null || !value.isJsonPrimitive()
-                || !value.getAsJsonPrimitive().isString()) {
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
             throw new IllegalArgumentException("Expected a JSON string.");
         }
         return value.getAsString();
     }
 
     private static int requireInteger(JsonElement value) {
-        if (value == null || !value.isJsonPrimitive()
-                || !value.getAsJsonPrimitive().isNumber()) {
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
             throw new IllegalArgumentException("Expected a JSON integer.");
         }
         return value.getAsBigDecimal().intValueExact();
@@ -87,7 +96,9 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
     @Override
     public synchronized void save(JournalEntry entry) throws JournalException {
         Map<String, JournalEntry> entries = new LinkedHashMap<>();
-        for (JournalEntry saved : load()) { entries.put(saved.getPhoto().getPhotoId(), saved); }
+        for (JournalEntry saved : load()) {
+            entries.put(saved.getPhoto().getPhotoId(), saved);
+        }
         entries.put(entry.getPhoto().getPhotoId(), entry);
         JsonArray rows = new JsonArray();
         for (JournalEntry saved : entries.values()) {
@@ -111,21 +122,24 @@ public final class JsonJournalDataAccess implements JournalDataAccess {
             temporary = Files.createTempFile(file.getParent(), "journal-", ".tmp");
             Files.writeString(temporary, gson.toJson(root), StandardCharsets.UTF_8);
             try {
-                Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
+                Files.move(
+                        temporary,
+                        file,
+                        StandardCopyOption.ATOMIC_MOVE,
                         StandardCopyOption.REPLACE_EXISTING);
-            }
-            catch (AtomicMoveNotSupportedException exception) {
+            } catch (AtomicMoveNotSupportedException exception) {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
-        }
-        catch (IOException exception) {
-            throw new JournalException("Unable to save the journal. Check folder permissions.",
-                    exception);
-        }
-        finally {
+        } catch (IOException exception) {
+            throw new JournalException(
+                    "Unable to save the journal. Check folder permissions.", exception);
+        } finally {
             if (temporary != null) {
-                try { Files.deleteIfExists(temporary); }
-                catch (IOException ignored) { /* The saved file is independent of temp cleanup. */ }
+                try {
+                    Files.deleteIfExists(temporary);
+                } catch (IOException ignored) {
+                    /* The saved file is independent of temp cleanup. */
+                }
             }
         }
     }

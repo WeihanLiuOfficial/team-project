@@ -3,6 +3,7 @@ package use_case.mars_journal;
 import entity.JournalEntry;
 import entity.MissionObservation;
 import entity.ResearchAnnotation;
+
 import java.util.Collection;
 
 /** Validates annotations and reports success only after persistence succeeds. */
@@ -10,6 +11,7 @@ public final class SaveAnnotationInteractor implements SaveAnnotationInputBounda
     private final JournalDataAccess data;
     private final JournalOutputBoundary output;
 
+    /** Connects journal persistence and the presenter for annotation updates. */
     public SaveAnnotationInteractor(JournalDataAccess data, JournalOutputBoundary output) {
         this.data = data;
         this.output = output;
@@ -22,12 +24,12 @@ public final class SaveAnnotationInteractor implements SaveAnnotationInputBounda
             return;
         }
         try {
-            JournalEntry entry = new JournalEntry(photo,
-                    new ResearchAnnotation(photo.getPhotoId(), notes, tags));
+            JournalEntry entry =
+                    new JournalEntry(
+                            photo, new ResearchAnnotation(photo.getPhotoId(), notes, tags));
             data.save(entry);
             output.annotationSaved(entry);
-        }
-        catch (IllegalArgumentException | JournalException exception) {
+        } catch (IllegalArgumentException | JournalException exception) {
             output.failed(exception.getMessage());
         }
     }

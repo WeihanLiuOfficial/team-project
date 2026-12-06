@@ -8,6 +8,7 @@ public final class SearchPhotosInteractor implements SearchPhotosInputBoundary {
     private final PhotoDataAccess data;
     private final JournalOutputBoundary output;
 
+    /** Connects the photo data source and the presenter for validated searches. */
     public SearchPhotosInteractor(PhotoDataAccess data, JournalOutputBoundary output) {
         this.data = data;
         this.output = output;
@@ -19,7 +20,10 @@ public final class SearchPhotosInteractor implements SearchPhotosInputBoundary {
             output.failed("Enter a non-negative Sol and choose a supported camera.");
             return;
         }
-        try { output.searchSucceeded(data.search(sol, camera, page), page); }
-        catch (JournalException exception) { output.failed(exception.getMessage()); }
+        try {
+            output.searchSucceeded(data.search(sol, camera, page), page);
+        } catch (JournalException exception) {
+            output.failed(exception.getMessage());
+        }
     }
 }
