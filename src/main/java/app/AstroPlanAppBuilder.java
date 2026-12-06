@@ -26,11 +26,16 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -210,6 +215,57 @@ public final class AstroPlanAppBuilder {
         return value != null && !value.trim().isEmpty();
     }
 
+    static Map<String, String> loadDotEnv(Path dotEnvFile) {
+        if (dotEnvFile == null || !Files.isRegularFile(dotEnvFile)) {
+            return Map.of();
+        }
+        try {
+            Map<String, String> values = new HashMap<>();
+            for (String rawLine : Files.readAllLines(dotEnvFile, StandardCharsets.UTF_8)) {
+                String line = rawLine.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                if (line.startsWith("export ")) {
+                    line = line.substring("export ".length()).trim();
+                }
+                int separatorIndex = line.indexOf('=');
+                if (separatorIndex <= 0) {
+                    continue;
+                }
+                String key = line.substring(0, separatorIndex).trim();
+                String value = stripSurroundingQuotes(line.substring(separatorIndex + 1).trim());
+                if (!key.isEmpty() && !value.isEmpty()) {
+                    values.put(key, value);
+                }
+            }
+            return values;
+        } catch (IOException exception) {
+            return Map.of();
+        }
+    }
+
+    static String resolveApiKey(String envValue,
+                                Map<String, String> dotEnvValues,
+                                String keyName) {
+        if (hasText(envValue)) {
+            return envValue.trim();
+        }
+        String fileValue = dotEnvValues != null ? dotEnvValues.get(keyName) : null;
+        return hasText(fileValue) ? fileValue.trim() : null;
+    }
+
+    private static String stripSurroundingQuotes(String value) {
+        if (value.length() >= 2) {
+            char first = value.charAt(0);
+            char last = value.charAt(value.length() - 1);
+            if ((first == '"' && last == '"') || (first == '\'' && last == '\'')) {
+                return value.substring(1, value.length() - 1).trim();
+            }
+        }
+        return value;
+    }
+
     /**
      * Immutable configuration for wiring the unified AstroPlan workspace.
      */
@@ -260,18 +316,19 @@ public final class AstroPlanAppBuilder {
 
         /**
          * Builds the default production configuration reading {@code NASA_API_KEY} and
-         * {@code N2YO_API_KEY} from environment variables and storing data under the user's home
-         * directory.
+         * {@code N2YO_API_KEY} from environment variables first, falling back to a local
+         * {@code .env} file if present, and storing data under the user's home directory.
          *
          * @return default production {@link Config}
          */
         public static Config defaultsFromEnvironment() {
+            Map<String, String> dotEnv = loadDotEnv(Path.of(".env"));
             String userHome = System.getProperty("user.home");
             Path astroPlanDir = Path.of(userHome, ".astroplan");
             Path satelliteDir = Path.of(userHome, ".satellite-tracker");
             return new Config(
-                    System.getenv("NASA_API_KEY"),
-                    System.getenv("N2YO_API_KEY"),
+                    resolveApiKey(System.getenv("NASA_API_KEY"), dotEnv, "NASA_API_KEY"),
+                    resolveApiKey(System.getenv("N2YO_API_KEY"), dotEnv, "N2YO_API_KEY"),
                     astroPlanDir.resolve("watchlist.json"),
                     astroPlanDir.resolve("research-journal.json"),
                     astroPlanDir.resolve("equipment.json"),

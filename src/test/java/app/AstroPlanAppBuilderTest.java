@@ -3,15 +3,19 @@ package app;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import interface_adapter.predict_passes.PassSelection;
 import java.awt.Component;
 import java.awt.Container;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Map;
 import javax.swing.JButton;
 import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
@@ -124,6 +128,35 @@ class AstroPlanAppBuilderTest {
 
             workspace.dispose();
         });
+    }
+
+    @Test
+    void loadsDotEnvFallbackAndPrioritizesEnvironmentVariables(@TempDir Path tempDir)
+            throws Exception {
+        assertTrue(AstroPlanAppBuilder.loadDotEnv(tempDir.resolve("missing.env")).isEmpty());
+
+        Path dotEnvFile = tempDir.resolve(".env");
+        Files.writeString(dotEnvFile,
+                "# Comment line\n"
+                        + "\n"
+                        + "NASA_API_KEY=\"nasa-file-key\"\n"
+                        + "export N2YO_API_KEY='n2yo-file-key'\n"
+                        + "BLANK_KEY=\n"
+                        + "MALFORMED_LINE_WITHOUT_EQUALS\n",
+                StandardCharsets.UTF_8);
+
+        Map<String, String> parsed = AstroPlanAppBuilder.loadDotEnv(dotEnvFile);
+        assertEquals("nasa-file-key", parsed.get("NASA_API_KEY"));
+        assertEquals("n2yo-file-key", parsed.get("N2YO_API_KEY"));
+        assertFalse(parsed.containsKey("BLANK_KEY"));
+
+        assertEquals("env-override",
+                AstroPlanAppBuilder.resolveApiKey("env-override", parsed, "NASA_API_KEY"));
+        assertEquals("nasa-file-key",
+                AstroPlanAppBuilder.resolveApiKey("   ", parsed, "NASA_API_KEY"));
+        assertEquals("n2yo-file-key",
+                AstroPlanAppBuilder.resolveApiKey(null, parsed, "N2YO_API_KEY"));
+        assertNull(AstroPlanAppBuilder.resolveApiKey(null, parsed, "MISSING_KEY"));
     }
 
     private static <T extends Component> T requireFirst(Container root, Class<T> targetType) {
