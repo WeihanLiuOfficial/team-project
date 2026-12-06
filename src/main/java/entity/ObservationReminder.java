@@ -49,17 +49,49 @@ public final class ObservationReminder {
         this.notified = notified;
     }
 
-    public String getId() { return id; }
-    public int getSatelliteId() { return satelliteId; }
-    public String getSatelliteName() { return satelliteName; }
-    public long getStartTime() { return startTime; }
-    public long getEndTime() { return endTime; }
-    public double getLatitude() { return latitude; }
-    public double getLongitude() { return longitude; }
-    public double getAltitudeMeters() { return altitudeMeters; }
-    public int getLeadMinutes() { return leadMinutes; }
-    public boolean isNotified() { return notified; }
-    public long getReminderTime() { return startTime - leadMinutes * 60L; }
+    public String getId() {
+        return id;
+    }
+
+    public int getSatelliteId() {
+        return satelliteId;
+    }
+
+    public String getSatelliteName() {
+        return satelliteName;
+    }
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    public long getEndTime() {
+        return endTime;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public double getAltitudeMeters() {
+        return altitudeMeters;
+    }
+
+    public int getLeadMinutes() {
+        return leadMinutes;
+    }
+
+    public boolean isNotified() {
+        return notified;
+    }
+
+    public long getReminderTime() {
+        return startTime - leadMinutes * 60L;
+    }
 
     public boolean isDue(long now) {
         return !notified && now >= getReminderTime() && now < startTime;

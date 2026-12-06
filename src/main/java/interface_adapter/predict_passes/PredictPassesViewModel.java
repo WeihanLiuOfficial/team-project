@@ -84,7 +84,9 @@ public final class PredictPassesViewModel {
             return rows;
         }
 
-        public List<PassSelection> getSelections() { return selections; }
+        public List<PassSelection> getSelections() {
+            return selections;
+        }
 
         public String getMessage() {
             return message;

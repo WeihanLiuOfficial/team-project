@@ -44,8 +44,7 @@ public final class PredictPassesInteractor
                     inputData.getLongitude(),
                     inputData.getAltitudeMeters(),
                     inputData.getDays());
-        }
-        catch (PassPredictionException exception) {
+        } catch (PassPredictionException exception) {
             presenter.prepareFailView(
                     "Unable to retrieve satellite passes. Please try again later.");
             return;

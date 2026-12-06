@@ -89,9 +89,8 @@ public final class N2yoVisualPassParser {
             }
 
             return List.copyOf(passes);
-        }
-        catch (JsonParseException | IllegalStateException
-               | IllegalArgumentException | ArithmeticException exception) {
+        } catch (JsonParseException | IllegalStateException
+                | IllegalArgumentException | ArithmeticException exception) {
             throw new PassPredictionException(
                     "The API response contains malformed or invalid pass data.");
         }

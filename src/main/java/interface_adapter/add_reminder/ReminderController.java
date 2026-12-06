@@ -18,7 +18,15 @@ public final class ReminderController {
                 pass.longitude, pass.altitudeMeters, leadMinutes));
     }
 
-    public void load() { useCase.load(); }
-    public void delete(String id) { useCase.delete(id); }
-    public void checkDue() { useCase.checkDue(); }
+    public void load() {
+        useCase.load();
+    }
+
+    public void delete(String id) {
+        useCase.delete(id);
+    }
+
+    public void checkDue() {
+        useCase.checkDue();
+    }
 }

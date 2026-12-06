@@ -36,7 +36,9 @@ public final class ReminderView extends JPanel {
             "Satellite", "Pass start", "Reminder time", "Latitude, longitude", "Status"
     }, 0) {
         @Override
-        public boolean isCellEditable(int row, int column) { return false; }
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
     };
     private final JTable table = new JTable(tableModel);
     private final JButton deleteButton = new JButton("Delete selected");
@@ -84,12 +86,13 @@ public final class ReminderView extends JPanel {
         refreshButton.addActionListener(event -> runTask(controller::checkDue));
         table.getSelectionModel().addListSelectionListener(event -> updateButtons());
         listener = event -> SwingUtilities.invokeLater(() -> {
-            if (disposed) { return; }
+            if (disposed) {
+                return;
+            }
             if ("due".equals(event.getPropertyName())) {
                 JOptionPane.showMessageDialog(this, event.getNewValue(),
                         "Upcoming satellite observation", JOptionPane.INFORMATION_MESSAGE);
-            }
-            else {
+            } else {
                 renderState();
             }
         });
@@ -128,8 +131,7 @@ public final class ReminderView extends JPanel {
             }
             try {
                 minutes.commitEdit();
-            }
-            catch (java.text.ParseException exception) {
+            } catch (java.text.ParseException exception) {
                 JOptionPane.showMessageDialog(this, "Enter a whole number from 1 to 120.");
                 return false;
             }
@@ -140,15 +142,18 @@ public final class ReminderView extends JPanel {
             }
             runTask(() -> controller.add(selection, (int) value));
             return true;
-        }
-        finally {
-            if (resumeMonitoring && !disposed) { timer.start(); }
+        } finally {
+            if (resumeMonitoring && !disposed) {
+                timer.start();
+            }
         }
     }
 
     private void deleteSelected() {
         int selected = table.getSelectedRow();
-        if (busy || selected < 0 || selected >= displayedRows.size()) { return; }
+        if (busy || selected < 0 || selected >= displayedRows.size()) {
+            return;
+        }
         String id = displayedRows.get(selected).id;
         boolean resumeMonitoring = timer.isRunning();
         timer.stop();
@@ -157,14 +162,17 @@ public final class ReminderView extends JPanel {
                     "Delete observation", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
                 runTask(() -> controller.delete(id));
             }
-        }
-        finally {
-            if (resumeMonitoring && !disposed) { timer.start(); }
+        } finally {
+            if (resumeMonitoring && !disposed) {
+                timer.start();
+            }
         }
     }
 
     private void runTask(Runnable action) {
-        if (busy || disposed) { return; }
+        if (busy || disposed) {
+            return;
+        }
         busy = true;
         updateButtons();
         worker = new SwingWorker<Void, Void>() {
@@ -176,18 +184,17 @@ public final class ReminderView extends JPanel {
 
             @Override
             protected void done() {
-                if (disposed) { return; }
+                if (disposed) {
+                    return;
+                }
                 try {
                     get();
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
-                }
-                catch (ExecutionException | CancellationException exception) {
+                } catch (ExecutionException | CancellationException exception) {
                     viewModel.update(viewModel.getState().rows,
                             "The session action could not be completed. Please try again.", true);
-                }
-                finally {
+                } finally {
                     busy = false;
                     worker = null;
                     updateButtons();
@@ -226,6 +233,8 @@ public final class ReminderView extends JPanel {
         disposed = true;
         timer.stop();
         viewModel.removeListener(listener);
-        if (worker != null) { worker.cancel(false); }
+        if (worker != null) {
+            worker.cancel(false);
+        }
     }
 }

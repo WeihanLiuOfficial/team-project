@@ -70,8 +70,7 @@ public final class PredictPassesController {
                     days,
                     minElevationDeg,
                     true);
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             outputBoundary.prepareFailView(
                     "Enter numeric values for coordinates, altitude and "
                             + "minimum elevation. Days must be a whole number.");

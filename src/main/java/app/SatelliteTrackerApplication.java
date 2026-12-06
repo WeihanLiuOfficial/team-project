@@ -8,7 +8,7 @@ import java.time.ZoneId;
 
 /** Standalone launcher. Team integration can reuse the app builder and feature panels. */
 public final class SatelliteTrackerApplication {
-    private SatelliteTrackerApplication() { }
+    private SatelliteTrackerApplication() {}
 
     public static void main(String[] args) {
         String apiKey = System.getenv("N2YO_API_KEY");

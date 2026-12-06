@@ -58,8 +58,7 @@ public final class PredictPassesPresenter
                         formatAngle(pass.getStartAzimuth()),
                         formatAngle(pass.getEndAzimuth())));
             }
-        }
-        catch (DateTimeException exception) {
+        } catch (DateTimeException exception) {
             prepareFailView(
                     "The prediction contains a time that cannot be displayed.");
             return;
@@ -69,8 +68,7 @@ public final class PredictPassesPresenter
 
         if (rows.isEmpty()) {
             message = "No visible passes matched your search.";
-        }
-        else {
+        } else {
             message = "Found " + rows.size() + " matching visual passes.";
         }
 

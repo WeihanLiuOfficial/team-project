@@ -37,8 +37,7 @@ public final class JsonReminderDataAccessObject implements ReminderDataAccessInt
             String json;
             try {
                 json = Files.readString(file, StandardCharsets.UTF_8);
-            }
-            catch (NoSuchFileException exception) {
+            } catch (NoSuchFileException exception) {
                 return List.of();
             }
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
@@ -67,8 +66,7 @@ public final class JsonReminderDataAccessObject implements ReminderDataAccessInt
                 result.add(reminder);
             }
             return List.copyOf(result);
-        }
-        catch (IOException | RuntimeException exception) {
+        } catch (IOException | RuntimeException exception) {
             throw new ReminderStorageException("Cannot read reminder file.", exception);
         }
     }
@@ -102,20 +100,16 @@ public final class JsonReminderDataAccessObject implements ReminderDataAccessInt
             try {
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
                         StandardCopyOption.REPLACE_EXISTING);
-            }
-            catch (AtomicMoveNotSupportedException exception) {
+            } catch (AtomicMoveNotSupportedException exception) {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
-        }
-        catch (IOException | RuntimeException exception) {
+        } catch (IOException | RuntimeException exception) {
             throw new ReminderStorageException("Cannot save reminder file.", exception);
-        }
-        finally {
+        } finally {
             if (temporary != null) {
                 try {
                     Files.deleteIfExists(temporary);
-                }
-                catch (IOException ignored) {
+                } catch (IOException ignored) {
                     // Best-effort cleanup; never remove the last saved reminder file.
                 }
             }

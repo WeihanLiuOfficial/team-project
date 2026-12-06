@@ -107,17 +107,14 @@ public final class N2yoPassDataAccessObject
             }
 
             return parser.parse(response.body(), satelliteId);
-        }
-        catch (HttpTimeoutException exception) {
+        } catch (HttpTimeoutException exception) {
             throw new PassPredictionException(
                     "The N2YO request timed out.");
-        }
-        catch (InterruptedException exception) {
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new PassPredictionException(
                     "The N2YO request was interrupted.");
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new PassPredictionException(
                     "Unable to connect to N2YO.");
         }

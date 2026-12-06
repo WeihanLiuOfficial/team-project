@@ -31,7 +31,15 @@ public final class PredictPassesOutputData {
         return passes;
     }
 
-    public double getLatitude() { return latitude; }
-    public double getLongitude() { return longitude; }
-    public double getAltitudeMeters() { return altitudeMeters; }
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public double getAltitudeMeters() {
+        return altitudeMeters;
+    }
 }

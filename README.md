@@ -3,6 +3,11 @@
 CSC207 team project. This branch implements **Member 2: Curiosity photo exploration
 and a persistent research journal** (Andy Chen).
 
+## Member 4 documentation
+
+See [Satellite Pass Tracker & Observing Reminders](docs/use-cases/member4-satellite-tracker.md)
+for the user story, use-case flows, architecture, setup, and testing guidance.
+
 ## Member 2 user story
 
 As an astronomy researcher, I want to search Curiosity rover photographs by Sol and

@@ -9,7 +9,9 @@ public final class ReminderViewModel {
     private final PropertyChangeSupport support = new PropertyChangeSupport(this);
     private volatile State state = new State(List.of(), "Loading saved observations...", false);
 
-    public State getState() { return state; }
+    public State getState() {
+        return state;
+    }
 
     public void update(List<Row> rows, String message, boolean error) {
         State previous = state;

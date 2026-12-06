@@ -153,7 +153,7 @@ public final class SatelliteTrackerView extends JPanel {
     }
 
     private JPanel createControls() {
-        String[] labels = {
+        final String[] labels = {
                 "Latitude (-90 to 90)",
                 "Longitude (-180 to 180)",
                 "Altitude (meters)",
@@ -161,7 +161,7 @@ public final class SatelliteTrackerView extends JPanel {
                 "Min. peak elevation (°)"
         };
 
-        JPanel inputs = new JPanel(new GridLayout(2, 3, 10, 8));
+        final JPanel inputs = new JPanel(new GridLayout(2, 3, 10, 8));
 
         JPanel satelliteInput = new JPanel(new BorderLayout(0, 5));
         JLabel satelliteLabel = new JLabel("Satellite");
@@ -230,21 +230,17 @@ public final class SatelliteTrackerView extends JPanel {
 
                 try {
                     get();
-                }
-                catch (CancellationException exception) {
+                } catch (CancellationException exception) {
                     viewModel.update(List.of(), "Search cancelled.", false);
-                }
-                catch (InterruptedException exception) {
+                } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                     viewModel.update(List.of(), "Search interrupted.", true);
-                }
-                catch (ExecutionException exception) {
+                } catch (ExecutionException exception) {
                     viewModel.update(
                             List.of(),
                             "An unexpected error occurred while searching.",
                             true);
-                }
-                finally {
+                } finally {
                     setBusy(false);
                     worker = null;
                 }
@@ -270,8 +266,7 @@ public final class SatelliteTrackerView extends JPanel {
     private void refreshOnEdt() {
         if (SwingUtilities.isEventDispatchThread()) {
             renderState();
-        }
-        else {
+        } else {
             SwingUtilities.invokeLater(this::renderState);
         }
     }
@@ -284,7 +279,9 @@ public final class SatelliteTrackerView extends JPanel {
         PredictPassesViewModel.State state = viewModel.getState();
 
         List<Integer> order = new ArrayList<>();
-        for (int i = 0; i < state.getRows().size(); i++) { order.add(i); }
+        for (int i = 0; i < state.getRows().size(); i++) {
+            order.add(i);
+        }
         if (state.getSelections().size() == state.getRows().size()) {
             Comparator<Integer> byTime = Comparator.comparingLong(
                     i -> state.getSelections().get(i).startTime);
