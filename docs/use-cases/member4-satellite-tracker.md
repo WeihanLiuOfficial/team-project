@@ -273,11 +273,10 @@ mvn -Djava.awt.headless=true clean test
 | Reminders | `ObservationReminderTest`, `AddReminderInteractorTest`, and `JsonReminderDataAccessObjectTest`: due times, duplicate handling, persistence, and storage failures. |
 | Presentation and UI | Controller/presenter tests, `ReminderFlowTest`, and `SatelliteTrackerViewTest`, including selection after sorting. |
 
-[PR #44](https://github.com/WeihanLiuOfficial/team-project/pull/44) adds direct `SatellitePassTest`
-and `PassPredictionExceptionTest` coverage and extends reminder validation/failure tests.
-Those additions are on a separate test branch until merged; test totals depend on which
-commits are present. Coverage percentages should be reported from the tested revision,
-distinguishing line coverage from branch coverage.
+[PR #44](https://github.com/WeihanLiuOfficial/team-project/pull/44), now merged into `main`,
+adds direct `SatellitePassTest` and `PassPredictionExceptionTest` coverage and extends reminder
+validation/failure tests. These tests are included in this branch. Coverage percentages should
+be reported from the tested revision, distinguishing line coverage from branch coverage.
 
 To generate a fresh JaCoCo report without changing the Maven configuration:
 
