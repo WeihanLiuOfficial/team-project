@@ -74,8 +74,8 @@ public final class MessierCatalogCsvGateway implements TargetCatalogGatewayInter
     @Override
     public List<ObservationTarget> loadTargets() throws TargetCatalogException {
         try (InputStream stream = openStream();
-             BufferedReader reader = new BufferedReader(
-                     new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             List<ObservationTarget> targets = parseCsv(reader);
             if (targets.isEmpty()) {
                 throw new TargetCatalogException("Catalog contained no valid observation targets.");

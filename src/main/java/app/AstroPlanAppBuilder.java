@@ -154,7 +154,7 @@ public final class AstroPlanAppBuilder {
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 16f));
 
-        JLabel descLabel = new JLabel(
+        final JLabel descLabel = new JLabel(
                 "<html><div style='width:460px'>" + description + "</div></html>");
 
         final JPasswordField keyField = new JPasswordField(KEY_FIELD_COLUMNS);
