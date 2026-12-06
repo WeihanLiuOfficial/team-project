@@ -18,6 +18,12 @@ public final class ScanHazardsController {
     private final ScanHazardsInputBoundary useCase;
     private final ScanHazardsOutputBoundary outputBoundary;
 
+    /**
+     * Creates the controller.
+     *
+     * @param useCase the scan use case
+     * @param outputBoundary receives input errors found before the use case runs
+     */
     public ScanHazardsController(ScanHazardsInputBoundary useCase,
                                  ScanHazardsOutputBoundary outputBoundary) {
         this.useCase = Objects.requireNonNull(useCase);
@@ -40,8 +46,7 @@ public final class ScanHazardsController {
         try {
             startDate = parseDate(startText);
             endDate = parseDate(endText);
-        }
-        catch (DateTimeParseException exception) {
+        } catch (DateTimeParseException exception) {
             outputBoundary.prepareFailView("Dates must use the format YYYY-MM-DD.");
             return;
         }
@@ -50,15 +55,13 @@ public final class ScanHazardsController {
         Double maxDiameter;
         try {
             minDiameter = parseDiameter(minDiameterText);
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             outputBoundary.prepareFailView("Minimum diameter must be a number.");
             return;
         }
         try {
             maxDiameter = parseDiameter(maxDiameterText);
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             outputBoundary.prepareFailView("Maximum diameter must be a number.");
             return;
         }

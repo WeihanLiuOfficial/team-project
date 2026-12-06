@@ -1,5 +1,6 @@
 package view;
 
+import interface_adapter.scan_hazards.HazardRow;
 import interface_adapter.watchlist.ViewWatchlistController;
 import interface_adapter.watchlist.WatchlistRow;
 import interface_adapter.watchlist.WatchlistViewModel;
@@ -24,14 +25,16 @@ import javax.swing.table.DefaultTableModel;
  */
 public final class WatchlistView extends JPanel {
     private static final long serialVersionUID = 1L;
+    private static final String[] COLUMNS = {
+        "Name", "Approach date", "Diameter (m)", "Miss distance (LD)", "KHI", "Threat level",
+        "Saved on",
+    };
 
     private final transient ViewWatchlistController controller;
     private final WatchlistViewModel viewModel;
 
     private final JLabel statusLabel = new JLabel();
-    private final DefaultTableModel tableModel = new DefaultTableModel(new String[] {
-        "Name", "Approach date", "Diameter (m)", "Miss distance (LD)", "KHI", "Threat level",
-        "Saved on"}, 0) {
+    private final DefaultTableModel tableModel = new DefaultTableModel(COLUMNS, 0) {
         private static final long serialVersionUID = 1L;
 
         @Override
@@ -98,8 +101,7 @@ public final class WatchlistView extends JPanel {
     private void refreshOnEdt() {
         if (SwingUtilities.isEventDispatchThread()) {
             renderState();
-        }
-        else {
+        } else {
             SwingUtilities.invokeLater(this::renderState);
         }
     }
@@ -112,10 +114,13 @@ public final class WatchlistView extends JPanel {
         displayedRows = state.getRows();
         tableModel.setRowCount(0);
         for (WatchlistRow row : displayedRows) {
-            tableModel.addRow(new Object[] {row.getHazard().getName(),
-                row.getHazard().getApproachDate(), row.getHazard().getDiameterMeters(),
-                row.getHazard().getMissDistanceLunar(), row.getHazard().getKhi(),
-                row.getHazard().getThreatLevel(), row.getSavedOn()});
+            HazardRow hazard = row.getHazard();
+            Object[] values = {
+                hazard.getName(), hazard.getApproachDate(), hazard.getDiameterMeters(),
+                hazard.getMissDistanceLunar(), hazard.getKhi(), hazard.getThreatLevel(),
+                row.getSavedOn(),
+            };
+            tableModel.addRow(values);
         }
         statusLabel.setText(state.getMessage());
         statusLabel.setForeground(

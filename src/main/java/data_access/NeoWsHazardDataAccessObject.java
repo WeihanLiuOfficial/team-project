@@ -79,11 +79,9 @@ public final class NeoWsHazardDataAccessObject implements ScanHazardsDataAccessI
         try {
             response = client.send(request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw unreachable("Could not connect to NASA.", exception);
-        }
-        catch (InterruptedException exception) {
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw unreachable("The NASA request was interrupted.", exception);
         }

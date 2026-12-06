@@ -10,10 +10,18 @@ public final class ViewWatchlistController {
 
     private final ViewWatchlistInputBoundary useCase;
 
+    /**
+     * Creates the controller.
+     *
+     * @param useCase the view-watchlist use case
+     */
     public ViewWatchlistController(ViewWatchlistInputBoundary useCase) {
         this.useCase = Objects.requireNonNull(useCase);
     }
 
+    /**
+     * Loads the watchlist (UC3).
+     */
     public void execute() {
         useCase.execute();
     }

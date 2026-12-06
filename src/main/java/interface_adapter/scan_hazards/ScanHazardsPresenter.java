@@ -16,6 +16,11 @@ public final class ScanHazardsPresenter implements ScanHazardsOutputBoundary {
 
     private final ScanHazardsViewModel viewModel;
 
+    /**
+     * Creates the presenter.
+     *
+     * @param viewModel the scan screen's view model
+     */
     public ScanHazardsPresenter(ScanHazardsViewModel viewModel) {
         this.viewModel = Objects.requireNonNull(viewModel);
     }

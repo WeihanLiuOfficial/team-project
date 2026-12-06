@@ -85,8 +85,7 @@ public final class HazardMonitorAppBuilder {
         for (Component tab : tabs.getComponents()) {
             if (tab instanceof HazardMonitorView) {
                 ((HazardMonitorView) tab).disposeView();
-            }
-            else if (tab instanceof WatchlistView) {
+            } else if (tab instanceof WatchlistView) {
                 ((WatchlistView) tab).disposeView();
             }
         }
