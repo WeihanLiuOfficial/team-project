@@ -9,6 +9,11 @@ import java.util.List;
 public final class ViewWatchlistOutputData {
     private final List<WatchlistEntry> entries;
 
+    /**
+     * Creates the output data.
+     *
+     * @param entries the saved entries, already in display order
+     */
     public ViewWatchlistOutputData(List<WatchlistEntry> entries) {
         this.entries = List.copyOf(entries);
     }

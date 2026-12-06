@@ -31,10 +31,20 @@ public final class WatchlistViewModel {
         support.firePropertyChange("state", previousState, state);
     }
 
+    /**
+     * Registers a listener that is told whenever the state changes.
+     *
+     * @param listener the listener to add
+     */
     public void addPropertyChangeListener(PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
+    /**
+     * Removes a listener added with {@link #addPropertyChangeListener}.
+     *
+     * @param listener the listener to remove
+     */
     public void removePropertyChangeListener(PropertyChangeListener listener) {
         support.removePropertyChangeListener(listener);
     }

@@ -36,6 +36,12 @@ public final class JsonWatchlistDataAccessObject implements WatchlistDataAccessI
     private final Path file;
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
+    /**
+     * Creates a watchlist stored in the given JSON file. The file and its folders are
+     * created on the first save.
+     *
+     * @param file where the watchlist is stored
+     */
     public JsonWatchlistDataAccessObject(Path file) {
         this.file = file.toAbsolutePath();
     }
@@ -45,17 +51,14 @@ public final class JsonWatchlistDataAccessObject implements WatchlistDataAccessI
         String json;
         try {
             json = Files.readString(file, StandardCharsets.UTF_8);
-        }
-        catch (NoSuchFileException exception) {
+        } catch (NoSuchFileException exception) {
             return List.of();
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new WatchlistStorageException("Cannot read the watchlist file.", exception);
         }
         try {
             return parse(json);
-        }
-        catch (RuntimeException exception) {
+        } catch (RuntimeException exception) {
             // Gson, date parsing and entity validation all report bad data as runtime errors.
             throw new WatchlistStorageException("The watchlist file is corrupted.", exception);
         }
@@ -80,15 +83,12 @@ public final class JsonWatchlistDataAccessObject implements WatchlistDataAccessI
             try {
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE,
                         StandardCopyOption.REPLACE_EXISTING);
-            }
-            catch (AtomicMoveNotSupportedException exception) {
+            } catch (AtomicMoveNotSupportedException exception) {
                 Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
             }
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new WatchlistStorageException("Cannot save the watchlist file.", exception);
-        }
-        finally {
+        } finally {
             deleteQuietly(temporary);
         }
     }
@@ -169,8 +169,7 @@ public final class JsonWatchlistDataAccessObject implements WatchlistDataAccessI
         }
         try {
             Files.deleteIfExists(temporary);
-        }
-        catch (IOException ignored) {
+        } catch (IOException ignored) {
             // Best-effort cleanup of the temporary file; the saved watchlist is not affected.
         }
     }

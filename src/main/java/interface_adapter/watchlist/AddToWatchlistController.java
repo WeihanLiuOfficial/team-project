@@ -12,6 +12,11 @@ public final class AddToWatchlistController {
 
     private final AddToWatchlistInputBoundary useCase;
 
+    /**
+     * Creates the controller.
+     *
+     * @param useCase the add-to-watchlist use case
+     */
     public AddToWatchlistController(AddToWatchlistInputBoundary useCase) {
         this.useCase = Objects.requireNonNull(useCase);
     }
