@@ -22,6 +22,12 @@ public final class ScanHazardsInteractor implements ScanHazardsInputBoundary {
     private final ScanHazardsDataAccessInterface dataAccess;
     private final ScanHazardsOutputBoundary presenter;
 
+    /**
+     * Creates the interactor.
+     *
+     * @param dataAccess where the close approaches come from
+     * @param presenter receives the result
+     */
     public ScanHazardsInteractor(ScanHazardsDataAccessInterface dataAccess,
                                  ScanHazardsOutputBoundary presenter) {
         this.dataAccess = Objects.requireNonNull(dataAccess);
@@ -39,8 +45,7 @@ public final class ScanHazardsInteractor implements ScanHazardsInputBoundary {
         HazardFeed feed;
         try {
             feed = dataAccess.fetchHazards(inputData.getStartDate(), inputData.getEndDate());
-        }
-        catch (HazardScanException exception) {
+        } catch (HazardScanException exception) {
             presenter.prepareFailView(failureMessage(exception.getReason()));
             return;
         }

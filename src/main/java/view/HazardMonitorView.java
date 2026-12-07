@@ -39,6 +39,14 @@ public final class HazardMonitorView extends JPanel {
 
     static final Color ERROR_COLOR = new Color(170, 30, 30);
     private static final String NO_SELECTION = "Select an asteroid to see its details.";
+    private static final String[] COLUMNS = {
+        "Name", "Approach date", "Diameter (m)", "Velocity (km/s)",
+        "Miss distance (LD)", "KHI", "Threat level",
+    };
+    private static final String[] INPUT_LABELS = {
+        "Start date (YYYY-MM-DD)", "End date (YYYY-MM-DD)",
+        "Min. diameter (m, optional)", "Max. diameter (m, optional)",
+    };
 
     private final transient ScanHazardsController scanController;
     private final transient AddToWatchlistController addController;
@@ -54,9 +62,7 @@ public final class HazardMonitorView extends JPanel {
     private final JLabel statusLabel = new JLabel();
     private final JTextArea detailArea = new JTextArea(NO_SELECTION);
 
-    private final DefaultTableModel tableModel = new DefaultTableModel(new String[] {
-        "Name", "Approach date", "Diameter (m)", "Velocity (km/s)",
-        "Miss distance (LD)", "KHI", "Threat level"}, 0) {
+    private final DefaultTableModel tableModel = new DefaultTableModel(COLUMNS, 0) {
         private static final long serialVersionUID = 1L;
 
         @Override
@@ -109,15 +115,20 @@ public final class HazardMonitorView extends JPanel {
     private JPanel createHeader() {
         JLabel title = new JLabel("NEO Hazard Monitor");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
-        JLabel description = new JLabel("Close approaches from NASA NeoWs, ranked by"
-                + " Kinetic Hazard Index (0 = as dangerous as NASA's hazardous-asteroid"
-                + " reference)");
 
-        String[] labels = {"Start date (YYYY-MM-DD)", "End date (YYYY-MM-DD)",
-            "Min. diameter (m, optional)", "Max. diameter (m, optional)"};
+        JPanel header = new JPanel(new GridLayout(0, 1, 0, 6));
+        header.add(title);
+        header.add(new JLabel("Close approaches from NASA NeoWs, ranked by"
+                + " Kinetic Hazard Index (0 = as dangerous as NASA's hazardous-asteroid"
+                + " reference)"));
+        header.add(createControls());
+        return header;
+    }
+
+    private JPanel createControls() {
         JPanel inputs = new JPanel(new GridLayout(1, fields.length, 10, 0));
         for (int index = 0; index < fields.length; index++) {
-            JLabel label = new JLabel(labels[index]);
+            JLabel label = new JLabel(INPUT_LABELS[index]);
             label.setLabelFor(fields[index]);
             JPanel input = new JPanel(new BorderLayout(0, 5));
             input.add(label, BorderLayout.NORTH);
@@ -127,12 +138,7 @@ public final class HazardMonitorView extends JPanel {
         JPanel controls = new JPanel(new BorderLayout(12, 0));
         controls.add(inputs, BorderLayout.CENTER);
         controls.add(scanButton, BorderLayout.EAST);
-
-        JPanel header = new JPanel(new GridLayout(0, 1, 0, 6));
-        header.add(title);
-        header.add(description);
-        header.add(controls);
-        return header;
+        return controls;
     }
 
     private JSplitPane createResults() {
@@ -201,15 +207,12 @@ public final class HazardMonitorView extends JPanel {
         setBusy(false);
         try {
             finished.get();
-        }
-        catch (CancellationException exception) {
+        } catch (CancellationException exception) {
             viewModel.setMessage("The scan was cancelled.", false);
-        }
-        catch (InterruptedException exception) {
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             viewModel.setMessage("The scan was interrupted.", true);
-        }
-        catch (ExecutionException exception) {
+        } catch (ExecutionException exception) {
             viewModel.setMessage("An unexpected error occurred while scanning.", true);
         }
     }
@@ -234,8 +237,7 @@ public final class HazardMonitorView extends JPanel {
     private void refreshOnEdt() {
         if (SwingUtilities.isEventDispatchThread()) {
             renderState();
-        }
-        else {
+        } else {
             SwingUtilities.invokeLater(this::renderState);
         }
     }
@@ -249,9 +251,12 @@ public final class HazardMonitorView extends JPanel {
             displayedRows = state.getRows();
             tableModel.setRowCount(0);
             for (HazardRow row : displayedRows) {
-                tableModel.addRow(new Object[] {row.getName(), row.getApproachDate(),
-                    row.getDiameterMeters(), row.getVelocityKmPerSecond(),
-                    row.getMissDistanceLunar(), row.getKhi(), row.getThreatLevel()});
+                Object[] values = {
+                    row.getName(), row.getApproachDate(), row.getDiameterMeters(),
+                    row.getVelocityKmPerSecond(), row.getMissDistanceLunar(), row.getKhi(),
+                    row.getThreatLevel(),
+                };
+                tableModel.addRow(values);
             }
             showSelection();
         }

@@ -7,11 +7,13 @@ public final class JournalEntry {
 
     /**
      * Creates an entry whose photo and annotation must refer to the same ID.
+     *
      * @param photo photograph metadata
      * @param annotation research notes
      */
     public JournalEntry(MissionObservation photo, ResearchAnnotation annotation) {
-        if (photo == null || annotation == null
+        if (photo == null
+                || annotation == null
                 || !photo.getPhotoId().equals(annotation.getPhotoId())) {
             throw new IllegalArgumentException("Photo and annotation must have matching IDs.");
         }
@@ -19,9 +21,21 @@ public final class JournalEntry {
         this.annotation = annotation;
     }
 
-    /** @return saved photograph metadata */
-    public MissionObservation getPhoto() { return photo; }
+    /**
+     * Returns the saved photograph metadata.
+     *
+     * @return saved photograph metadata
+     */
+    public MissionObservation getPhoto() {
+        return photo;
+    }
 
-    /** @return saved annotation */
-    public ResearchAnnotation getAnnotation() { return annotation; }
+    /**
+     * Returns the saved research annotation.
+     *
+     * @return saved annotation
+     */
+    public ResearchAnnotation getAnnotation() {
+        return annotation;
+    }
 }

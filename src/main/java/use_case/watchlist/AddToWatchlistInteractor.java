@@ -42,8 +42,7 @@ public final class AddToWatchlistInteractor implements AddToWatchlistInputBounda
         List<WatchlistEntry> entries;
         try {
             entries = new ArrayList<>(dataAccess.loadAll());
-        }
-        catch (WatchlistStorageException exception) {
+        } catch (WatchlistStorageException exception) {
             // Never write over a watchlist that could not be read (UC3 extension 2b).
             presenter.prepareFailView("Could not read the watchlist.");
             return;
@@ -58,8 +57,7 @@ public final class AddToWatchlistInteractor implements AddToWatchlistInputBounda
         entries.add(new WatchlistEntry(hazard, LocalDate.now(clock)));
         try {
             dataAccess.saveAll(entries);
-        }
-        catch (WatchlistStorageException exception) {
+        } catch (WatchlistStorageException exception) {
             presenter.prepareFailView("Could not save the watchlist.");
             return;
         }

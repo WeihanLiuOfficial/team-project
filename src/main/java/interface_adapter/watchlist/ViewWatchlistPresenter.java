@@ -15,6 +15,11 @@ public final class ViewWatchlistPresenter implements ViewWatchlistOutputBoundary
 
     private final WatchlistViewModel viewModel;
 
+    /**
+     * Creates the presenter.
+     *
+     * @param viewModel the watchlist screen's view model
+     */
     public ViewWatchlistPresenter(WatchlistViewModel viewModel) {
         this.viewModel = Objects.requireNonNull(viewModel);
     }

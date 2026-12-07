@@ -197,23 +197,24 @@ public final class JsonSessionDataAccessObject implements SessionDataAccessInter
     }
 
     private static ObservationSession sessionFromJson(JsonObject item) {
-        String sessionId = JsonEquipmentDataAccessObject.requireString(item, "sessionId");
-        long epochSecond = JsonEquipmentDataAccessObject
+        final String sessionId = JsonEquipmentDataAccessObject.requireString(item, "sessionId");
+        final long epochSecond = JsonEquipmentDataAccessObject
                 .requireNumber(item, "observationTimeEpochSecond").longValueExact();
-        double latitude = JsonEquipmentDataAccessObject
+        final double latitude = JsonEquipmentDataAccessObject
                 .requireNumber(item, "observerLatitude").doubleValue();
-        double longitude = JsonEquipmentDataAccessObject
+        final double longitude = JsonEquipmentDataAccessObject
                 .requireNumber(item, "observerLongitude").doubleValue();
 
         JsonElement equipmentElement = item.get("equipment");
         if (equipmentElement == null || !equipmentElement.isJsonObject()) {
             throw new IllegalArgumentException("Missing or invalid equipment object.");
         }
-        TelescopeEquipment equipment =
+        final TelescopeEquipment equipment =
                 JsonEquipmentDataAccessObject.fromJsonObject(equipmentElement.getAsJsonObject());
 
-        String weatherSummary = JsonEquipmentDataAccessObject.requireString(item, "weatherSummary");
-        boolean offlineFallback = requireBoolean(item, "offlineFallback");
+        final String weatherSummary =
+                JsonEquipmentDataAccessObject.requireString(item, "weatherSummary");
+        final boolean offlineFallback = requireBoolean(item, "offlineFallback");
 
         JsonElement targetsElement = item.get("plannedTargets");
         if (targetsElement == null || !targetsElement.isJsonArray()) {

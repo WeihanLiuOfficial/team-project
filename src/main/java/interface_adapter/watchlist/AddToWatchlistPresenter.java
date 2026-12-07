@@ -11,6 +11,11 @@ public final class AddToWatchlistPresenter implements AddToWatchlistOutputBounda
 
     private final ScanHazardsViewModel scanViewModel;
 
+    /**
+     * Creates the presenter.
+     *
+     * @param scanViewModel the scan screen's view model, which shows the result
+     */
     public AddToWatchlistPresenter(ScanHazardsViewModel scanViewModel) {
         this.scanViewModel = Objects.requireNonNull(scanViewModel);
     }

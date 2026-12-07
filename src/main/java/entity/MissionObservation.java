@@ -22,8 +22,8 @@ public final class MissionObservation {
      * @param imageUrl absolute HTTP(S) image address with a host
      * @throws IllegalArgumentException if a required value is missing or invalid
      */
-    public MissionObservation(String photoId, int sol, String camera,
-                              Instant dateTaken, String imageUrl) {
+    public MissionObservation(
+            String photoId, int sol, String camera, Instant dateTaken, String imageUrl) {
         this.photoId = requireText(photoId, "Photo ID");
         if (sol < 0) {
             throw new IllegalArgumentException("Sol must be non-negative.");
@@ -53,8 +53,7 @@ public final class MissionObservation {
             if ((!http && !https) || uri.getHost() == null) {
                 throw new IllegalArgumentException("Image URL must have an HTTP(S) host.");
             }
-        }
-        catch (URISyntaxException exception) {
+        } catch (URISyntaxException exception) {
             throw new IllegalArgumentException("Image URL is malformed.", exception);
         }
         return normalized;
