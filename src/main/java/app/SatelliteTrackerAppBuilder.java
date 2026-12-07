@@ -27,8 +27,9 @@ import java.time.ZoneId;
 
 /** Composition root: creates and connects the satellite feature's concrete objects. */
 public final class SatelliteTrackerAppBuilder {
-    private SatelliteTrackerAppBuilder() { }
+    private SatelliteTrackerAppBuilder() {}
 
+    /** Builds the satellite window with cached predictions and persistent reminders. */
     public static JFrame build(String apiKey, Path reminderFile, Clock clock, ZoneId displayZone) {
         PredictPassesDataAccessInterface predictions = new CachingPassDataAccessObject(
                 new N2yoPassDataAccessObject(apiKey), clock, Duration.ofMinutes(5));
@@ -62,7 +63,9 @@ public final class SatelliteTrackerAppBuilder {
         frame.setLocationRelativeTo(null);
         frame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowOpened(WindowEvent event) { reminderView.startMonitoring(); }
+            public void windowOpened(WindowEvent event) {
+                reminderView.startMonitoring();
+            }
 
             @Override
             public void windowClosed(WindowEvent event) {

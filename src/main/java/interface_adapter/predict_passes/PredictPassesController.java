@@ -14,6 +14,7 @@ public final class PredictPassesController {
     private final PredictPassesInputBoundary useCase;
     private final PredictPassesOutputBoundary outputBoundary;
 
+    /** Connects prediction requests and input errors to the use case boundaries. */
     public PredictPassesController(
             PredictPassesInputBoundary useCase,
             PredictPassesOutputBoundary outputBoundary) {
@@ -70,8 +71,7 @@ public final class PredictPassesController {
                     days,
                     minElevationDeg,
                     true);
-        }
-        catch (NumberFormatException exception) {
+        } catch (NumberFormatException exception) {
             outputBoundary.prepareFailView(
                     "Enter numeric values for coordinates, altitude and "
                             + "minimum elevation. Days must be a whole number.");

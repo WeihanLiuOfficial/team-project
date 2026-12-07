@@ -16,6 +16,7 @@ public final class ObservationReminder {
     private final int leadMinutes;
     private final boolean notified;
 
+    /** Creates a saved observation after validating its identity, location, times, and lead time. */
     public ObservationReminder(String id, int satelliteId, String satelliteName,
                                long startTime, long endTime, double latitude,
                                double longitude, double altitudeMeters,
@@ -49,18 +50,51 @@ public final class ObservationReminder {
         this.notified = notified;
     }
 
-    public String getId() { return id; }
-    public int getSatelliteId() { return satelliteId; }
-    public String getSatelliteName() { return satelliteName; }
-    public long getStartTime() { return startTime; }
-    public long getEndTime() { return endTime; }
-    public double getLatitude() { return latitude; }
-    public double getLongitude() { return longitude; }
-    public double getAltitudeMeters() { return altitudeMeters; }
-    public int getLeadMinutes() { return leadMinutes; }
-    public boolean isNotified() { return notified; }
-    public long getReminderTime() { return startTime - leadMinutes * 60L; }
+    public String getId() {
+        return id;
+    }
 
+    public int getSatelliteId() {
+        return satelliteId;
+    }
+
+    public String getSatelliteName() {
+        return satelliteName;
+    }
+
+    public long getStartTime() {
+        return startTime;
+    }
+
+    public long getEndTime() {
+        return endTime;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public double getAltitudeMeters() {
+        return altitudeMeters;
+    }
+
+    public int getLeadMinutes() {
+        return leadMinutes;
+    }
+
+    public boolean isNotified() {
+        return notified;
+    }
+
+    public long getReminderTime() {
+        return startTime - leadMinutes * 60L;
+    }
+
+    /** Checks whether an unnotified reminder is due before the pass starts, using UTC epoch seconds. */
     public boolean isDue(long now) {
         return !notified && now >= getReminderTime() && now < startTime;
     }
@@ -73,6 +107,7 @@ public final class ObservationReminder {
                 && altitudeMeters == other.altitudeMeters;
     }
 
+    /** Returns a copy of this observation with its notification flag set. */
     public ObservationReminder markNotified() {
         return new ObservationReminder(id, satelliteId, satelliteName, startTime, endTime,
                 latitude, longitude, altitudeMeters, leadMinutes, true);

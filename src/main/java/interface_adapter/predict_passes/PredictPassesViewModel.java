@@ -24,6 +24,7 @@ public final class PredictPassesViewModel {
         return state;
     }
 
+    /** Publishes prediction display data and notifies state listeners. */
     public void update(
             List<List<String>> rows,
             String message,
@@ -31,6 +32,7 @@ public final class PredictPassesViewModel {
         update(rows, List.of(), message, error);
     }
 
+    /** Publishes prediction display data and notifies state listeners. */
     public void update(List<List<String>> rows, List<PassSelection> selections,
                        String message, boolean error) {
         State nextState = new State(rows, selections, message, error);
@@ -41,11 +43,13 @@ public final class PredictPassesViewModel {
                 "state", previousState, nextState);
     }
 
+    /** Registers a listener for prediction display updates. */
     public void addPropertyChangeListener(
             PropertyChangeListener listener) {
         support.addPropertyChangeListener(listener);
     }
 
+    /** Removes a previously registered prediction display listener. */
     public void removePropertyChangeListener(
             PropertyChangeListener listener) {
         support.removePropertyChangeListener(listener);
@@ -84,7 +88,9 @@ public final class PredictPassesViewModel {
             return rows;
         }
 
-        public List<PassSelection> getSelections() { return selections; }
+        public List<PassSelection> getSelections() {
+            return selections;
+        }
 
         public String getMessage() {
             return message;

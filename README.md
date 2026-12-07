@@ -98,6 +98,7 @@ Amateur astronomers, planetary-science enthusiasts, and backyard stargazers typi
 ### Use Case 4 — Satellite Pass Prediction & Observing Reminders (Member 4)
 - **Primary Actor:** Satellite observer
 - **Packages:** `use_case.predict_passes`, `use_case.add_reminder`
+- **Full Specification:** [member4-satellite-tracker.md](docs/use-cases/member4-satellite-tracker.md)
 - **Main Flow:**
   1. The user selects a satellite (`ISS` `25544`, `Hubble` `20580`, or `Tiangong` `48274`), enters observer latitude, longitude, altitude, days (`1–7`), and minimum elevation cutoff, and clicks **Search**.
   2. `PredictPassesInteractor` validates parameters and retrieves passes through `PredictPassesDataAccessInterface` (implemented by `CachingPassDataAccessObject` wrapping `N2yoPassDataAccessObject` with a 5-minute TTL, 64-entry LRU cache).

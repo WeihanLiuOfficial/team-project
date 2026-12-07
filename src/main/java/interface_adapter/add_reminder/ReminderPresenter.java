@@ -14,6 +14,7 @@ public final class ReminderPresenter implements AddReminderOutputBoundary {
     private final ReminderViewModel viewModel;
     private final DateTimeFormatter formatter;
 
+    /** Creates a presenter that formats reminder times in the supplied display zone. */
     public ReminderPresenter(ReminderViewModel viewModel, ZoneId zone) {
         this.viewModel = viewModel;
         formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss XXX", Locale.ROOT)

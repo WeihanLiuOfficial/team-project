@@ -19,6 +19,7 @@ public final class PredictPassesInteractor
     private final PredictPassesDataAccessInterface dataAccess;
     private final PredictPassesOutputBoundary presenter;
 
+    /** Connects the prediction data source and the presenter used to report results. */
     public PredictPassesInteractor(
             PredictPassesDataAccessInterface dataAccess,
             PredictPassesOutputBoundary presenter) {
@@ -44,8 +45,7 @@ public final class PredictPassesInteractor
                     inputData.getLongitude(),
                     inputData.getAltitudeMeters(),
                     inputData.getDays());
-        }
-        catch (PassPredictionException exception) {
+        } catch (PassPredictionException exception) {
             presenter.prepareFailView(
                     "Unable to retrieve satellite passes. Please try again later.");
             return;

@@ -31,6 +31,7 @@ public final class N2yoPassDataAccessObject
     private final URI baseUri;
     private final N2yoVisualPassParser parser;
 
+    /** Creates an N2YO client with the supplied API key and a ten-second connection timeout. */
     public N2yoPassDataAccessObject(String apiKey) {
         this(
                 apiKey,
@@ -107,17 +108,14 @@ public final class N2yoPassDataAccessObject
             }
 
             return parser.parse(response.body(), satelliteId);
-        }
-        catch (HttpTimeoutException exception) {
+        } catch (HttpTimeoutException exception) {
             throw new PassPredictionException(
                     "The N2YO request timed out.");
-        }
-        catch (InterruptedException exception) {
+        } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new PassPredictionException(
                     "The N2YO request was interrupted.");
-        }
-        catch (IOException exception) {
+        } catch (IOException exception) {
             throw new PassPredictionException(
                     "Unable to connect to N2YO.");
         }

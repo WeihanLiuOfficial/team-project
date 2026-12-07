@@ -16,6 +16,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
     private final AddReminderOutputBoundary presenter;
     private final Clock clock;
 
+    /** Connects reminder storage, presentation, and the clock used to determine due times. */
     public AddReminderInteractor(ReminderDataAccessInterface dataAccess,
                                  AddReminderOutputBoundary presenter, Clock clock) {
         this.dataAccess = Objects.requireNonNull(dataAccess);
@@ -37,8 +38,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
                         input.satelliteId, input.satelliteName, input.startTime, input.endTime,
                         input.latitude, input.longitude, input.altitudeMeters,
                         input.leadMinutes, false);
-            }
-            catch (IllegalArgumentException | DateTimeException exception) {
+            } catch (IllegalArgumentException | DateTimeException exception) {
                 show(reminders, "Invalid reminder details. Choose a lead time of 1 to 120 minutes.",
                         true);
                 return;
@@ -55,8 +55,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
             dataAccess.save(reminders);
             show(reminders, "Observation saved. Keep the application open to receive its reminder.",
                     false);
-        }
-        catch (ReminderStorageException exception) {
+        } catch (ReminderStorageException exception) {
             storageFailure();
         }
     }
@@ -65,8 +64,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
     public synchronized void load() {
         try {
             show(dataAccess.load(), "Saved observations loaded.", false);
-        }
-        catch (ReminderStorageException exception) {
+        } catch (ReminderStorageException exception) {
             storageFailure();
         }
     }
@@ -81,8 +79,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
             }
             dataAccess.save(reminders);
             show(reminders, "Observation deleted.", false);
-        }
-        catch (ReminderStorageException exception) {
+        } catch (ReminderStorageException exception) {
             storageFailure();
         }
     }
@@ -109,8 +106,7 @@ public final class AddReminderInteractor implements AddReminderInputBoundary {
             if (!due.isEmpty()) {
                 presenter.notifyDue(toOutput(due));
             }
-        }
-        catch (ReminderStorageException exception) {
+        } catch (ReminderStorageException exception) {
             storageFailure();
         }
     }

@@ -17,6 +17,7 @@ import java.util.List;
  */
 public final class N2yoVisualPassParser {
 
+    /** Parses visual passes for the requested satellite, rejecting malformed API responses. */
     public List<SatellitePass> parse(String json, int expectedSatelliteId)
             throws PassPredictionException {
 
@@ -89,9 +90,8 @@ public final class N2yoVisualPassParser {
             }
 
             return List.copyOf(passes);
-        }
-        catch (JsonParseException | IllegalStateException
-               | IllegalArgumentException | ArithmeticException exception) {
+        } catch (JsonParseException | IllegalStateException
+                | IllegalArgumentException | ArithmeticException exception) {
             throw new PassPredictionException(
                     "The API response contains malformed or invalid pass data.");
         }

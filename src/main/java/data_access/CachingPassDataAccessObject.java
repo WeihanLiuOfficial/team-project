@@ -20,6 +20,7 @@ public final class CachingPassDataAccessObject implements PredictPassesDataAcces
     private final Duration lifetime;
     private final Map<List<Number>, Entry> cache = new LinkedHashMap<>(16, 0.75f, true);
 
+    /** Wraps a prediction source with a cache whose positive lifetime uses the supplied clock. */
     public CachingPassDataAccessObject(PredictPassesDataAccessInterface source,
                                       Clock clock, Duration lifetime) {
         this.source = Objects.requireNonNull(source);
