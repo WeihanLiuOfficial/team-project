@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "3837682",
+      "name": "(2019 AN5)",
+      "approachDate": "2026-12-14",
+      "diameterMeters": 262.7499347542,
+      "velocityKmPerSecond": 20.9447634371,
+      "missDistanceLunar": 166.5298246484,
+      "potentiallyHazardous": true,
+      "savedOn": "2026-12-06"
+    },
+    {
+      "id": "3795120",
+      "name": "(2017 YA7)",
+      "approachDate": "2026-12-11",
+      "diameterMeters": 296.1710580652,
+      "velocityKmPerSecond": 29.8687799214,
+      "missDistanceLunar": 193.035464403,
+      "potentiallyHazardous": false,
+      "savedOn": "2026-12-06"
+    }
+  ]
+}
